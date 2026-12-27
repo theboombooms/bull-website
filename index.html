@@ -36,7 +36,7 @@ img.hero{background:rgba(255,255,255,.85)!important}
 <section id="proof"><h2>Proof</h2><p>No BULL transactions yet. After connecting, you can view your own wallet on Solscan.</p><a class="btn ghost" id="scan" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener">Open Solscan</a></section>
 <section id="fee"><h2>Fee wallets</h2><p><b>Coming soon.</b></p></section>
 <section id="docs"><h2>Docs</h2><details><summary>Which wallet?</summary>Phantom. On a phone, open this site in Phantom’s browser.</details><details><summary>Does it use real money?</summary>No. This preview only reads your devnet balance.</details><details><summary>What are the risks?</summary>Memecoin prices can fall to nearly zero.</details></section>
-</main><footer><p>Version 6. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
+</main><footer><p>Version 7. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
 <p id="status" role="status">Ready.</p>
 <script src="index.iife.min.js"></script>
 <script>window.solanaWeb3||document.write('<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
@@ -104,7 +104,7 @@ $("go").onclick=async()=>{
   $("go").disabled=false;
 };
 
-const DB="https://jmptsaetskzedjamitfd.supabase.co/rest/v1/tokens",KEY="sb_publishable_WH1SJ15rk6kLJ4EkI7haWQ_lpBAA5bF";
+const DB="https://jmptsaetskzedjamitfd.supabase.co/rest/v1/bull_tokens",KEY="sb_publishable_WH1SJ15rk6kLJ4EkI7haWQ_lpBAA5bF";
 async function save(mint,name,symbol){
   try{
     const r=await fetch(DB,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({mint,name,symbol})});
