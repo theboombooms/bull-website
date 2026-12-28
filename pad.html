@@ -1417,15 +1417,19 @@
       var tapWalletInput = document.getElementById('tapWalletInput');
       var tapStatusNote = document.getElementById('tapStatusNote');
 
-      turnTapBtn.addEventListener('click', function () {
+      turnTapBtn.addEventListener('click', async function () {
+        var note = function (t, c) { tapStatusNote.textContent = t; tapStatusNote.style.color = c || '#4b5563'; };
         var addr = tapWalletInput.value.trim();
-        if (!addr) {
-          tapStatusNote.textContent = 'enter a solana wallet address first. status: the tap is dry.';
-          tapStatusNote.style.color = '#dc2626';
-        } else {
-          tapStatusNote.textContent = 'claims run on the original faucet page with its human check. status: the tap is dry.';
-          tapStatusNote.style.color = '#4b5563';
-        }
+        if (!addr) { note('enter a solana wallet address first.', '#dc2626'); return; }
+        turnTapBtn.disabled = true;
+        note('sending 0.01 devnet SOL...');
+        try {
+          var r = await fetch('https://bull-api.pooheyyt.workers.dev/api/tap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet: addr }) });
+          var j = await r.json();
+          if (!j.ok) throw new Error(j.error || r.status);
+          note('sent 0.01 devnet SOL. tx: ' + j.tx.slice(0, 12) + '...');
+        } catch (e) { note('failed: ' + e.message, '#dc2626'); }
+        turnTapBtn.disabled = false;
       });
     })();
   </script>
