@@ -1510,9 +1510,11 @@ async function trade(mint,sell){
   trading=true;
   try{
     const {S,BN,D,c,client}=await lib(),base=new S.PublicKey(mint),owner=wallet.publicKey;
-    const found=await client.state.getPoolByBaseMint(base);
-    if(!found) throw Error("This coin has no trading pool.");
-    const pool=found.publicKey,state=found.account,cfg=await client.state.getPoolConfig(state.config);
+    if(!config()) throw Error("No pool config found.");
+    const cfgKey=new S.PublicKey(config()),pool=D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"),base,cfgKey);
+    const state=await client.state.getPool(pool);
+    if(!state) throw Error("This coin has no trading pool.");
+    const cfg=await client.state.getPoolConfig(cfgKey);
     let amountIn=new BN(10000000);
     if(sell){
       const held=await c.getParsedTokenAccountsByOwner(owner,{mint:base});
@@ -1524,7 +1526,7 @@ async function trade(mint,sell){
     const quote=client.pool.swapQuote2({virtualPool:state,config:cfg,...args,slippageBps:500,hasReferral:false,eligibleForFirstSwapWithMinFee:false,currentPoint:new BN(Math.floor(Date.now()/1000)),...fees});
     await send(await client.pool.swap2({owner,payer:owner,pool,...args,minimumAmountOut:quote.minimumAmountOut,referralTokenAccount:null}));
     say(sell?"Sold!":"Bought!");alert(sell?"Sold!":"Bought!");
-  }catch(e){say("Failed: "+e.message);alert("Failed: "+e.message)}
+  }catch(e){say("Failed: "+e.message);alert("Trade failed: "+e.message)}
   trading=false;
 }
 async function load(){
