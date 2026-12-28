@@ -1453,6 +1453,7 @@ function draw(){
     const tr=document.createElement("tr"),link=document.createElement("a");
     link.href="https://solscan.io/token/"+encodeURIComponent(t.mint)+"?cluster=devnet";link.target="_blank";link.textContent="view";
     const view=document.createElement("span");view.append(link);
+    [["buy 0.01 SOL",false],["sell all",true]].forEach(([label,sell])=>{const k=document.createElement("button");k.type="button";k.className="copy-btn";k.textContent=label;k.onclick=()=>trade(t.mint,sell);view.append(" ",k)});
     [["website","web"],["x","X"],["telegram","TG"]].forEach(([k,label])=>{if(t[k]?.startsWith("https://")){const l=document.createElement("a");l.href=t[k];l.target="_blank";l.rel="noopener noreferrer";l.textContent=label;view.append(" · ",l)}});
     [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",view].forEach((v,i)=>{
       const td=document.createElement("td");td.append(v);
@@ -1477,6 +1478,54 @@ async function putLinks(mint){
   const j=await r.json();
   if(!j.ok) throw Error(j.error||r.status);
   return true;
+}
+const CONFIG=""; // shared pool config address
+const config=()=>{try{return CONFIG||localStorage.getItem("cfg2SOL")}catch{return CONFIG}};
+let L;
+async function lib(){
+  if(L) return L;
+  globalThis.Buffer=(await import("https://esm.sh/buffer@6.0.3")).Buffer;
+  const S=await import("https://esm.sh/@solana/web3.js@1.98.0");
+  const BN=(await import("https://esm.sh/bn.js@5.2.1")).default;
+  const D=await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
+  const c=new S.Connection("https://api.devnet.solana.com","confirmed");
+  return L={S,BN,D,c,client:new D.DynamicBondingCurveClient(c,"confirmed")};
+}
+async function send(tx,...signers){
+  const {c}=await lib(),bh=await c.getLatestBlockhash();
+  tx.feePayer=wallet.publicKey;tx.recentBlockhash=bh.blockhash;
+  say("Approve in your wallet…");
+  const signed=await wallet.signTransaction(tx);
+  if(signers.length) signed.partialSign(...signers);
+  const sig=await c.sendRawTransaction(signed.serialize());
+  say("Waiting for confirmation…");
+  const r=await c.confirmTransaction({signature:sig,...bh});
+  if(r.value.err) throw Error("The transaction failed.");
+  return sig;
+}
+let trading=false;
+async function trade(mint,sell){
+  if(!wallet){alert("Connect a wallet first.");return}
+  if(trading) return;
+  trading=true;
+  try{
+    const {S,BN,D,c,client}=await lib(),base=new S.PublicKey(mint),owner=wallet.publicKey;
+    const found=await client.state.getPoolByBaseMint(base);
+    if(!found) throw Error("This coin has no trading pool.");
+    const pool=found.publicKey,state=found.account,cfg=await client.state.getPoolConfig(state.config);
+    let amountIn=new BN(10000000);
+    if(sell){
+      const held=await c.getParsedTokenAccountsByOwner(owner,{mint:base});
+      amountIn=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
+      if(amountIn.isZero()) throw Error("You hold none of this coin.");
+    }
+    const fees=await D.getSwapQuoteTransferFees(c,cfg,{baseMint:base});
+    const args={swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn};
+    const quote=client.pool.swapQuote2({virtualPool:state,config:cfg,...args,slippageBps:500,hasReferral:false,eligibleForFirstSwapWithMinFee:false,currentPoint:new BN(Math.floor(Date.now()/1000)),...fees});
+    await send(await client.pool.swap2({owner,payer:owner,pool,...args,minimumAmountOut:quote.minimumAmountOut,referralTokenAccount:null}));
+    say(sell?"Sold!":"Bought!");alert(sell?"Sold!":"Bought!");
+  }catch(e){say("Failed: "+e.message);alert("Failed: "+e.message)}
+  trading=false;
 }
 async function load(){
   try{
@@ -1517,31 +1566,10 @@ $("launchPadBtn").onclick=async()=>{
   if(!window.solanaWeb3){say("The Solana library could not load. Check your internet or VPN, then refresh.");return}
   $("launchPadBtn").disabled=true;
   try{
-    const S=solanaWeb3,K=x=>new S.PublicKey(x),c=new S.Connection("https://api.devnet.solana.com","confirmed");
-    const TOKEN=K("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),ATA=K("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),META=K("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
-    const me=w.publicKey,mint=S.Keypair.generate(),m=mint.publicKey,sys=S.SystemProgram.programId;
-    const ata=S.PublicKey.findProgramAddressSync([me.toBytes(),TOKEN.toBytes(),m.toBytes()],ATA)[0];
-    const meta=S.PublicKey.findProgramAddressSync([enc.encode("metadata"),META.toBytes(),m.toBytes()],META)[0];
-    const a=(pubkey,isWritable=false,isSigner=false)=>({pubkey,isWritable,isSigner});
-    const ix=(programId,keys,data)=>new S.TransactionInstruction({programId,keys,data:Uint8Array.from(data)});
-    const str=t=>{const b=enc.encode(t);return[b.length,0,0,0,...b]};
-    const amount=new Uint8Array(8);new DataView(amount.buffer).setBigUint64(0,1000000000n*1000000n,true);
-    const tx=new S.Transaction().add(
-      S.SystemProgram.createAccount({fromPubkey:me,newAccountPubkey:m,space:82,lamports:await c.getMinimumBalanceForRentExemption(82),programId:TOKEN}),
-      ix(TOKEN,[a(m,true)],[20,6,...me.toBytes(),0]),
-      ix(ATA,[a(me,true,true),a(ata,true),a(me),a(m),a(sys),a(TOKEN)],[1]),
-      ix(TOKEN,[a(m,true),a(ata,true),a(me,false,true)],[7,...amount]),
-      ix(META,[a(meta,true),a(m),a(me,false,true),a(me,true,true),a(me),a(sys)],[33,...str(name),...str(sym),...str(""),0,0,0,0,0,1,0]),
-      ix(TOKEN,[a(m,true),a(me,false,true)],[6,0,0])
-    );
-    const bh=await c.getLatestBlockhash();
-    tx.feePayer=me;tx.recentBlockhash=bh.blockhash;
-    say("Approve in Phantom…");
-    const signed=await w.signTransaction(tx);signed.partialSign(mint);
-    const sig=await c.sendRawTransaction(signed.serialize());
-    say("Waiting for confirmation…");
-    const done=await c.confirmTransaction({signature:sig,...bh});
-    if(done.value.err) throw Error("The transaction failed.");
+    if(!config()) throw Error("No pool config yet. Create one SOL pool on trade.html first.");
+    const {S,client}=await lib(),mintKey=S.Keypair.generate(),m=mintKey.publicKey,me=wallet.publicKey;
+    await send(await client.creator.createPool({baseMint:m,config:new S.PublicKey(config()),name,symbol:sym,uri:location.origin,payer:me,poolCreator:me}),mintKey);
+    if(!CONFIG) prompt("Pool created. Copy this config address and send it to your developer:",config());
     const saved=await save(m.toBase58(),name,sym);say(saved?"Token launched and listed!":"Token launched, but saving to Explore failed.");
     const file=$("tokenLogo").files[0];
     if(saved&&file){
