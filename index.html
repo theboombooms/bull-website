@@ -49,10 +49,10 @@ header,section{animation:in .25s}@keyframes in{from{opacity:0;transform:translat
 <section id="explore"><h2>Explore</h2><p>Test entries added by users; not verified.</p><div id="list">Loading tokens…</div></section>
 <section id="how"><h2>Five steps from setup to proof</h2><p>How BULL is planned to work:</p><ol class="flow"><li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="25" rx="5"/><path d="M29 20h12v9H29z"/></svg><div><small>Step 1</small><b>Prepare</b><span>Set up a fee wallet.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 15h32M8 25h32M8 35h32"/><circle cx="18" cy="15" r="4"/><circle cx="31" cy="25" r="4"/><circle cx="16" cy="35" r="4"/></svg><div><small>Step 2</small><b>Configure</b><span>Choose supply, pool and fees.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c9 8 9 19 5 28H19c-4-9-4-20 5-28zM19 27l-8 9 9-1M29 27l8 9-9-1M24 38v6"/><circle cx="24" cy="20" r="4"/></svg><div><small>Step 3</small><b>Launch</b><span>Publish with rules visible.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M31 31l11 11M15 21l5 5 8-9"/></svg><div><small>Step 4</small><b>Verify</b><span>Check depth and fees.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l15 6v11c0 10-7 16-15 19C16 39 9 33 9 23V12zM17 23l5 5 10-11"/></svg><div><small>Step 5</small><b>Prove</b><span>Share the transaction links.</span></div></li></ol><p><small>Planned flow. In this preview you can launch a test token and view it on Solscan.</small></p></section>
 <section id="depth"><h2>See how depth shapes price</h2><p>Illustration: a 50/50 pool with $125,000 per side, before fees.</p><label for="size">Order size: <b id="usd"></b></label><input id="size" type="range" min="1000" max="100000" step="1000" value="10000"><p>Price impact: <b id="impact"></b></p></section>
-<section id="proof"><h2>Proof</h2><p>No BULL transactions yet. After connecting, you can view your own wallet on Solscan.</p><a class="btn ghost" id="scan" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener">Open Solscan</a></section>
-<section id="fee"><h2>Fee wallets</h2><p><b>Coming soon.</b></p></section>
+<section id="proof"><h2>Proof</h2><div id="fees"></div><p>No BULL transactions yet. After connecting, you can view your own wallet on Solscan.</p><a class="btn ghost" id="scan" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener">Open Solscan</a></section>
+<section id="fee"><h2>Fee wallet</h2><p>Save a fee wallet for a token you launched and that is listed in Explore. Signing is free and moves no funds. No fees are collected yet.</p><input id="fmint" placeholder="Token mint address"><input id="fwallet" placeholder="Fee wallet (blank = your connected wallet)"><button id="fsave">Sign and save</button></section>
 <section id="docs"><h2>Docs</h2><details><summary>Which wallet?</summary>Phantom. On a phone, open this site in Phantom’s browser.</details><details><summary>Does it use real money?</summary>No. This preview only reads your devnet balance.</details><details><summary>What are the risks?</summary>Memecoin prices can fall to nearly zero.</details></section>
-</main><footer><p><a href="https://x.com/WilliamAst1qe2" target="_blank" rel="noopener" aria-label="BULL creator on X">Follow on 𝕏 @WilliamAst1qe2</a></p><p>Version 9. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
+</main><footer><p><a href="https://x.com/WilliamAst1qe2" target="_blank" rel="noopener" aria-label="BULL creator on X">Follow on 𝕏 @WilliamAst1qe2</a></p><p>Version 10. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
 <p id="status" role="status">Ready.</p>
 <script src="index.iife.min.js"></script>
 <script>window.solanaWeb3||document.write('<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
@@ -115,7 +115,7 @@ $("go").onclick=async()=>{
     const done=await c.confirmTransaction({signature:sig,...bh});
     if(done.value.err) throw Error("The transaction failed.");
     const link=document.createElement("a");link.href="https://solscan.io/token/"+m+"?cluster=devnet";link.target="_blank";link.textContent="View "+name+" on Solscan";
-    $("result").replaceChildren(link);const saved=await save(m.toBase58(),name,sym);say(saved?"Token launched and listed!":"Token launched, but saving to Explore failed.");
+    $("result").replaceChildren(link);$("fmint").value=m.toBase58();const saved=await save(m.toBase58(),name,sym);say(saved?"Token launched and listed!":"Token launched, but saving to Explore failed.");
   }catch(e){say("Failed: "+e.message)}
   $("go").disabled=false;
 };
@@ -144,6 +144,35 @@ async function load(){
   }catch(e){list.textContent="Could not load tokens ("+e.message+")."}
 }
 
+$("fsave").onclick=async()=>{
+  const w=window.phantom?.solana;
+  if(!w?.publicKey){say("Tap Connect Phantom first.");return}
+  const creator=w.publicKey.toString(),mint=$("fmint").value.trim(),wallet=$("fwallet").value.trim()||creator,time=Date.now();
+  if(!mint){say("Enter the token mint address.");return}
+  $("fsave").disabled=true;
+  try{
+    const text=`BULL fee wallet\nToken: ${mint}\nWallet: ${wallet}\nTime: ${time}`;
+    say("Sign the message in Phantom…");
+    const {signature}=await w.signMessage(new TextEncoder().encode(text),"utf8");
+    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/fee-wallet",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint,wallet,creator,time,signature:btoa(String.fromCharCode(...signature))})});
+    const j=await r.json();
+    say(j.ok?"Fee wallet saved. See it under Explore, in Proof.":"Failed: "+(j.error||r.status));
+  }catch(e){say("Failed: "+e.message)}
+  $("fsave").disabled=false;
+};
+async function loadFees(){
+  try{
+    const r=await fetch(DB.replace("bull_tokens","bull_fee_wallets")+"?select=mint,wallet&order=created_at.desc&limit=30",{headers:{apikey:KEY}});
+    if(!r.ok) throw Error(r.status);
+    $("fees").replaceChildren(...(await r.json()).map(f=>{
+      const c=document.createElement("article"),t=document.createElement("div"),l=document.createElement("a");
+      t.textContent="Token "+f.mint.slice(0,6)+"… → fee wallet "+f.wallet;
+      l.href="https://solscan.io/account/"+encodeURIComponent(f.wallet)+"?cluster=devnet";l.target="_blank";l.textContent="View on Solscan";
+      c.append(t,l);return c;
+    }));
+  }catch(e){$("fees").textContent="Could not load fee wallets."}
+}
+
 const PAGES={home:["home"],launch:["launch","fee"],explore:["explore","proof"],how:["how","depth"],docs:["docs"]};
 function route(){
   const h=location.hash.slice(1)||"home";
@@ -151,7 +180,7 @@ function route(){
   Object.values(PAGES).flat().forEach(id=>$(id).hidden=!PAGES[page].includes(id));
   document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+page?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   if(h!==page&&$(h)) $(h).scrollIntoView(); else scrollTo(0,0);
-  if(page==="explore") load();
+  if(page==="explore"){load();loadFees()}
 }
 addEventListener("hashchange",route);route();
 </script></body></html>
