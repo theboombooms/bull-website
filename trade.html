@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BULL trade test (devnet)</title>
+<style>
+body{margin:0 auto;max-width:560px;padding:16px;min-height:100vh;color:#fff;font:16px/1.5 system-ui,sans-serif;background:radial-gradient(circle at 10% 10%,#2f7d32,transparent 45%),radial-gradient(circle at 90% 40%,#8a4b22,transparent 45%),#050e07}
+button{display:block;width:100%;margin:10px 0;padding:14px;border-radius:40px;border:0;background:#b9ff2c;color:#050e07;font:700 1rem system-ui}
+#log{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+a{color:#b9ff2c}
+</style></head><body>
+<h1>BULL trade test</h1><p>Devnet only. Tap in order. <a href="index.html">Back to BULL</a></p>
+<button id="connect">1. Connect Phantom</button>
+<button id="create">2. Create test pool</button>
+<button id="buy">3. Buy with 0.01 SOL</button>
+<button id="sell">4. Sell my tokens</button>
+<div id="log">Loading…</div>
+<script type="module">
+const $=id=>document.getElementById(id),say=m=>$("log").textContent=m;
+let W,S,D,BN,con,client,busy=false;
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let config=store.get("cfg"),mint=store.get("mint");
+try{
+  globalThis.Buffer=(await import("https://esm.sh/buffer@6.0.3")).Buffer;
+  S=await import("https://esm.sh/@solana/web3.js@1.98.0");
+  BN=(await import("https://esm.sh/bn.js@5.2.1")).default;
+  D=await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
+  con=new S.Connection("https://api.devnet.solana.com","confirmed");
+  client=new D.DynamicBondingCurveClient(con,"confirmed");
+  say("Ready.");
+}catch(e){say("Could not load libraries: "+e.message)}
+
+const run=(id,fn)=>$(id).onclick=async()=>{
+  if(busy)return;
+  if(!client){say("Libraries not loaded. Refresh.");return}
+  if(id!=="connect"&&!W?.publicKey){say("Connect Phantom first.");return}
+  busy=true;
+  try{await fn()}catch(e){say("Failed: "+e.message+(e.logs?"\n"+e.logs.slice(-4).join("\n"):""))}
+  busy=false;
+};
+async function send(tx,...signers){
+  const bh=await con.getLatestBlockhash();
+  tx.feePayer=W.publicKey;tx.recentBlockhash=bh.blockhash;
+  say("Approve in Phantom…");
+  const signed=await W.signTransaction(tx);
+  if(signers.length)signed.partialSign(...signers);
+  const sig=await con.sendRawTransaction(signed.serialize());
+  say("Confirming…");
+  const r=await con.confirmTransaction({signature:sig,...bh});
+  if(r.value.err)throw Error("Transaction failed: "+sig);
+  return sig;
+}
+function settings(){
+  return D.buildCurveWithCustomSqrtPrices({
+    token:{tokenType:D.TokenType.SPLToken,tokenBaseDecimal:D.TokenDecimal.SIX,tokenQuoteDecimal:D.TokenDecimal.NINE,tokenAuthorityOption:D.TokenAuthorityOption.PartnerUpdateAuthority,totalTokenSupply:1000000000,leftover:1000},
+    fee:{baseFeeParams:{baseFeeMode:D.BaseFeeMode.FeeSchedulerLinear,feeSchedulerParam:{startingFeeBps:100,endingFeeBps:100,numberOfPeriod:0,totalDuration:0}},dynamicFeeEnabled:false,collectFeeMode:D.CollectFeeMode.QuoteToken,creatorTradingFeePercentage:0,poolCreationFee:0,enableFirstSwapWithMinFee:false},
+    migration:{migrationOption:D.MigrationOption.MET_DAMM_V2,migrationFeeOption:D.MigrationFeeOption.Customizable,migrationFee:{feePercentage:0,creatorFeePercentage:0},migratedPoolFee:{collectFeeMode:D.MigratedCollectFeeMode.QuoteToken,dynamicFee:D.DammV2DynamicFeeMode.Enabled,poolFeeBps:100,baseFeeMode:D.DammV2BaseFeeMode.FeeTimeSchedulerLinear}},
+    liquidityDistribution:{partnerLiquidityPercentage:0,partnerPermanentLockedLiquidityPercentage:100,creatorLiquidityPercentage:0,creatorPermanentLockedLiquidityPercentage:0},
+    lockedVesting:{totalLockedVestingAmount:0,numberOfVestingPeriod:0,cliffUnlockAmount:0,totalVestingDuration:0,cliffDurationFromMigrationTime:0},
+    activationType:D.ActivationType.Timestamp,
+    sqrtPrices:D.createSqrtPrices([0.000000001,0.000000004],D.TokenDecimal.SIX,D.TokenDecimal.NINE),
+    liquidityWeights:[1]
+  });
+}
+const NATIVE=()=>new S.PublicKey("So11111111111111111111111111111111111111112");
+run("connect",async()=>{
+  W=window.phantom?.solana;
+  if(!W)throw Error("Open this page in Phantom’s browser.");
+  await W.connect();
+  say("Connected. Balance: "+(await con.getBalance(W.publicKey))/1e9+" devnet SOL"+(mint?"\nSaved test token: "+mint:""));
+});
+run("create",async()=>{
+  const me=W.publicKey;
+  if(!config){
+    const c=S.Keypair.generate();
+    await send(await client.partner.createConfig2({config:c.publicKey,feeClaimer:me,leftoverReceiver:me,payer:me,quoteMint:NATIVE(),...settings()}),c);
+    config=c.publicKey.toBase58();store.set("cfg",config);
+  }
+  const m=S.Keypair.generate();
+  await send(await client.creator.createPool({baseMint:m.publicKey,config:new S.PublicKey(config),name:"Bull Trade Test",symbol:"BTT",uri:location.origin,payer:me,poolCreator:me}),m);
+  mint=m.publicKey.toBase58();store.set("mint",mint);
+  say("Pool created. Token: "+mint);
+});
+async function swap(sell){
+  if(!mint)throw Error("Create a test pool first.");
+  const base=new S.PublicKey(mint),cfgKey=new S.PublicKey(config);
+  const pool=D.deriveDbcPoolAddress(NATIVE(),base,cfgKey);
+  let amountIn=new BN(10000000);
+  if(sell){
+    const held=await con.getParsedTokenAccountsByOwner(W.publicKey,{mint:base});
+    amountIn=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
+    if(amountIn.isZero())throw Error("You hold none yet. Buy first.");
+  }
+  const poolState=await client.state.getPool(pool),cfg=await client.state.getPoolConfig(cfgKey);
+  const fees=await D.getSwapQuoteTransferFees(con,cfg,{baseMint:base});
+  const quote=client.pool.swapQuote2({virtualPool:poolState,config:cfg,swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn,slippageBps:500,hasReferral:false,eligibleForFirstSwapWithMinFee:false,currentPoint:new BN(Math.floor(Date.now()/1000)),...fees});
+  const sig=await send(await client.pool.swap2({owner:W.publicKey,payer:W.publicKey,pool,swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn,minimumAmountOut:quote.minimumAmountOut,referralTokenAccount:null}));
+  say((sell?"Sold!":"Bought!")+"\nhttps://solscan.io/tx/"+sig+"?cluster=devnet");
+}
+run("buy",()=>swap(false));
+run("sell",()=>swap(true));
+</script></body></html>
