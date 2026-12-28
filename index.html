@@ -83,13 +83,13 @@ figcaption{display:flex;justify-content:space-between;align-items:center;font:70
 <small>Today the fee wallet form works only for tokens launched and listed here.</small>
 <div class="bar"><b>PLATFORM TOKEN · BULL</b><code id="ca">GxEGlt...shpump</code><button id="copy" aria-label="Copy mint address">⧉</button><a id="ext" target="_blank" rel="noopener" aria-label="View token">↗</a><a id="buy" class="btn" target="_blank" rel="noopener">Buy Bull ↗</a></div></header><main>
 <section id="launch"><h2>Launch on Bull</h2><p>Creates a devnet token with a fixed supply of 1,000,000,000 in your wallet. No trading or liquidity yet.</p><input id="name" placeholder="Token name" maxlength="32"><input id="sym" placeholder="Ticker" maxlength="10"><button id="go">Launch test token</button><p id="result"></p></section>
-<section id="explore"><h2>Explore</h2><p>Test entries added by users; not verified.</p><div id="list">Loading tokens…</div></section>
+<section id="explore"><h2>Explore</h2><p>Checked on devnet: fixed supply, no more minting. Names can still be copied.</p><div id="list">Loading tokens…</div></section>
 <section id="how"><h2>Five steps from setup to proof</h2><p>How BULL is planned to work:</p><ol class="flow"><li><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="12" width="34" height="25" rx="5"/><path d="M29 20h12v9H29z"/></svg><div><small>Step 1</small><b>Prepare</b><span>Set up a fee wallet.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 15h32M8 25h32M8 35h32"/><circle cx="18" cy="15" r="4"/><circle cx="31" cy="25" r="4"/><circle cx="16" cy="35" r="4"/></svg><div><small>Step 2</small><b>Configure</b><span>Choose supply, pool and fees.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c9 8 9 19 5 28H19c-4-9-4-20 5-28zM19 27l-8 9 9-1M29 27l8 9-9-1M24 38v6"/><circle cx="24" cy="20" r="4"/></svg><div><small>Step 3</small><b>Launch</b><span>Publish with rules visible.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="13"/><path d="M31 31l11 11M15 21l5 5 8-9"/></svg><div><small>Step 4</small><b>Verify</b><span>Check depth and fees.</span></div></li><li><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l15 6v11c0 10-7 16-15 19C16 39 9 33 9 23V12zM17 23l5 5 10-11"/></svg><div><small>Step 5</small><b>Prove</b><span>Share the transaction links.</span></div></li></ol><p><small>Planned flow. In this preview you can launch a test token and view it on Solscan.</small></p></section>
 <section id="depth"><h2>See how depth shapes price</h2><p>Illustration: a 50/50 pool with $125,000 per side, before fees.</p><label for="size">Order size: <b id="usd"></b></label><input id="size" type="range" min="1000" max="100000" step="1000" value="10000"><p>Price impact: <b id="impact"></b></p></section>
 <section id="proof"><h2>Proof</h2><div id="fees"></div><p>No BULL transactions yet. After connecting, you can view your own wallet on Solscan.</p><a class="btn ghost" id="scan" href="https://solscan.io/?cluster=devnet" target="_blank" rel="noopener">Open Solscan</a></section>
 <section id="fee"><h2>Fee wallet</h2><p>Save a fee wallet for a token you launched and that is listed in Explore. Signing is free and moves no funds. No fees are collected yet.</p><input id="fmint" placeholder="Token mint address"><input id="fwallet" placeholder="Fee wallet (blank = your connected wallet)"><button id="fsave">Sign and save</button></section>
 <section id="docs"><h2>Docs</h2><details><summary>Which wallet?</summary>Phantom. On a phone, open this site in Phantom’s browser.</details><details><summary>Does it use real money?</summary>No. This preview only reads your devnet balance.</details><details><summary>What are the risks?</summary>Memecoin prices can fall to nearly zero.</details></section>
-</main><footer><p><a href="https://x.com/WilliamAst1qe2" target="_blank" rel="noopener" aria-label="BULL creator on X">Follow on 𝕏 @WilliamAst1qe2</a></p><p>Version 11. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
+</main><footer><p><a href="https://x.com/WilliamAst1qe2" target="_blank" rel="noopener" aria-label="BULL creator on X">Follow on 𝕏 @WilliamAst1qe2</a></p><p>Version 12. BULL is a preview, not financial advice. <a href="#home">Back to top</a></p></footer>
 <p id="status" role="status">Ready.</p>
 <script src="index.iife.min.js"></script>
 <script>window.solanaWeb3||document.write('<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
@@ -158,9 +158,9 @@ $("go").onclick=async()=>{
 };
 
 const DB="https://jmptsaetskzedjamitfd.supabase.co/rest/v1/bull_tokens",KEY="sb_publishable_WH1SJ15rk6kLJ4EkI7haWQ_lpBAA5bF";
-async function save(mint,name,symbol){
+async function save(mint){
   try{
-    const r=await fetch(DB,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({mint,name,symbol})});
+    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint})});
     if(r.ok) load();
     return r.ok;
   }catch{return false}
