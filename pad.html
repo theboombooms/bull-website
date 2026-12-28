@@ -1453,7 +1453,12 @@ function draw(){
     const tr=document.createElement("tr"),link=document.createElement("a");
     link.href="https://solscan.io/token/"+encodeURIComponent(t.mint)+"?cluster=devnet";link.target="_blank";link.textContent="view";
     const view=document.createElement("span");view.append(link);
-    [["buy 0.01 SOL",false],["sell all",true]].forEach(([label,sell])=>{const k=document.createElement("button");k.type="button";k.className="copy-btn";k.textContent=label;k.onclick=()=>trade(t.mint,sell);view.append(" ",k)});
+    [["buy","SOL to spend",false],["sell","coins, or all",true]].forEach(([label,hint,sell])=>{
+      const box=document.createElement("div"),inp=document.createElement("input"),k=document.createElement("button");
+      inp.type="text";inp.inputMode=sell?"text":"decimal";inp.placeholder=hint;inp.style.cssText="width:120px;margin-right:4px";
+      k.type="button";k.className="copy-btn";k.textContent=label;k.onclick=()=>trade(t.mint,sell,inp.value);
+      box.append(inp,k);view.append(box);
+    });
     [["website","web"],["x","X"],["telegram","TG"]].forEach(([k,label])=>{if(t[k]?.startsWith("https://")){const l=document.createElement("a");l.href=t[k];l.target="_blank";l.rel="noopener noreferrer";l.textContent=label;view.append(" · ",l)}});
     [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",view].forEach((v,i)=>{
       const td=document.createElement("td");td.append(v);
@@ -1504,7 +1509,12 @@ async function send(tx,...signers){
   return sig;
 }
 let trading=false;
-async function trade(mint,sell){
+function units(text,dec){
+  const m=String(text).trim().replace(",",".").match(/^(\d*)(?:\.(\d*))?$/);
+  if(!m||!(m[1]||m[2])) return null;
+  return (m[1]||"0")+(m[2]||"").slice(0,dec).padEnd(dec,"0");
+}
+async function trade(mint,sell,text){
   if(!wallet){alert("Connect a wallet first.");return}
   if(trading) return;
   trading=true;
@@ -1515,11 +1525,16 @@ async function trade(mint,sell){
     const state=await client.state.getPool(pool);
     if(!state) throw Error("This coin has no trading pool.");
     const cfg=await client.state.getPoolConfig(cfgKey);
-    let amountIn=new BN(10000000);
+    const all=sell&&text.trim().toLowerCase()==="all";
+    const typed=all?null:units(text,sell?6:9);
+    if(!all&&(!typed||!Number(typed))) throw Error(sell?"Type how many coins to sell, or all.":"Type how much SOL to spend, e.g. 0.05");
+    let amountIn=new BN(typed||0);
     if(sell){
       const held=await c.getParsedTokenAccountsByOwner(owner,{mint:base});
-      amountIn=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
-      if(amountIn.isZero()) throw Error("You hold none of this coin.");
+      const have=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
+      if(have.isZero()) throw Error("You hold none of this coin.");
+      if(all) amountIn=have;
+      else if(amountIn.gt(have)) throw Error("You only hold "+Number(have.toString())/1e6+" coins.");
     }
     const fees=await D.getSwapQuoteTransferFees(c,cfg,{baseMint:base});
     const args={swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn};
