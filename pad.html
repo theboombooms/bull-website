@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bull Pad</title>
+  <style>
+    /* Base Reset & System Typography */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #f3f4f6;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile-First 9:16 Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Typography Helpers */
+    .font-serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* 1. Top Banner */
+    .top-banner {
+      background-color: #141816;
+      color: #f9fafb;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+
+    .top-banner-line1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .brand-sep {
+      color: #6b7280;
+    }
+
+    .brand-tagline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: #d1d5db;
+    }
+
+    .top-banner-line2 {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .red-sq {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      flex-shrink: 0;
+    }
+
+    /* 2. CA Box */
+    .ca-box {
+      background-color: #e6f7ea;
+      border-left: 4px solid #16a34a;
+      border-bottom: 2px solid #111827;
+      padding: 14px 16px;
+    }
+
+    .ca-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .ca-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .ca-address {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #111827;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .ca-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .copy-feedback {
+      display: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .copy-feedback.visible {
+      display: inline-block;
+    }
+
+    /* 3. Header & Navigation */
+    .site-header {
+      padding: 20px 16px 16px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      background-color: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .logo-box .canva-logo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .logo-box iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+    }
+
+    .logo-credit {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.2;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    .logo-credit a {
+      color: #15803d;
+      text-decoration: none;
+    }
+
+    .logo-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .site-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .site-subtitle {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.35;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 16px;
+    }
+
+    .nav-links a,
+    .green-link {
+      color: #15803d;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .green-link:hover {
+      text-decoration: underline;
+    }
+
+    .social-row {
+      margin-top: 12px;
+    }
+
+    .header-divider {
+      border: 0;
+      border-top: 1px solid #d1d5db;
+      margin: 16px 0 0 0;
+    }
+
+    /* 4. Cards */
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-top: 2px solid #111827;
+      padding: 16px;
+      margin: 16px;
+    }
+
+    .card-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+
+    /* Key-Value Table Rows */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kv-key {
+      color: #4b5563;
+      flex: 1;
+    }
+
+    .kv-val {
+      color: #111827;
+      text-align: right;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .text-red {
+      color: #dc2626;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-footer-link {
+      margin-top: 14px;
+    }
+
+    /* Numbered Lists */
+    .num-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    /* Form Styles */
+    .step-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .step-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder,
+    .search-input::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+    }
+
+    .form-file {
+      width: 100%;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    .form-note {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Trading Pair Buttons */
+    .pair-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pair-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .pair-btn.active {
+      background-color: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .pair-dot-sol {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #16a34a;
+      border-radius: 2px;
+    }
+
+    .pair-dot-usd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      background-color: #d97706;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 50%;
+    }
+
+    .custom-mint-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-mint-wrap.visible {
+      display: block;
+    }
+
+    .pair-preview {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    /* Wallet Buttons */
+    .wallet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .outline-btn {
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .outline-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .wallet-status {
+      display: none;
+      margin-top: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+    }
+
+    .wallet-status.visible {
+      display: block;
+    }
+
+    /* Launch & Tap Buttons */
+    .btn-launch {
+      background-color: #86c99a;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-tap {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .btn-tap:hover {
+      background-color: #15803d;
+    }
+
+    /* 2x2 Stats Grid Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 16px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+    }
+
+    .stat-cell {
+      padding: 12px;
+      border-right: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .stat-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat-cell:nth-child(n+3) {
+      border-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: #4b5563;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    /* 5. Green Section Banners */
+    .section-banner {
+      background-color: #dff4e4;
+      border-left: 4px solid #16a34a;
+      padding: 10px 14px;
+      margin: 20px 16px 12px 16px;
+    }
+
+    .section-banner h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .badge-dry {
+      display: inline-block;
+      border: 1px solid #9ca3af;
+      background-color: #f9fafb;
+      color: #4b5563;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      font-weight: 700;
+    }
+
+    .inline-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      color: #4b5563;
+      font-weight: 600;
+      padding: 6px 8px 6px 0;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 8px 8px 8px 0;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    /* Discover Filter Bar */
+    .discover-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 16px 12px 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-tab {
+      background: none;
+      border: 0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .filter-tab.active {
+      font-weight: 700;
+      color: #111827;
+      text-decoration: underline;
+    }
+
+    .filter-tab:not(.active) {
+      color: #15803d;
+      font-weight: 500;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Prose & Bullet List */
+    .prose-block {
+      margin: 0 16px;
+      font-size: 13.5px;
+      color: #1f2937;
+      line-height: 1.55;
+    }
+
+    .square-list {
+      list-style: none;
+      margin: 12px 16px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #111827;
+    }
+
+    .square-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .green-sq {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background-color: #16a34a;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin: 0 16px;
+    }
+
+    .faq-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+
+    .faq-q {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    /* 6. Footer */
+    .site-footer {
+      margin-top: 24px;
+      padding: 18px 16px 28px 16px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-tagline {
+      margin-top: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #4b5563;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 1. Top Banner -->
+    <div class="top-banner">
+      <div class="top-banner-line1">
+        <span class="brand-tag">FAUCETSOL</span>
+        <span class="brand-sep">|</span>
+        <span class="brand-tagline">a small drop for anyone entering the chain</span>
+      </div>
+      <div class="top-banner-line2">
+        <span>network: solana devnet</span>
+        <span class="red-sq" aria-hidden="true"></span>
+        <span>checking the pad...</span>
+      </div>
+    </div>
+
+    <!-- 2. CA Box -->
+    <div class="ca-box">
+      <div class="ca-row">
+        <span class="ca-label">CA:</span>
+        <span id="caAddress" class="ca-address">BDPCC3ktbmfKY3Q2rWK3gSUw7NwqXQCbh7Mf33nanbRW</span>
+      </div>
+      <div class="ca-actions">
+        <button id="copyCaBtn" type="button" class="copy-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>copy ca</span>
+        </button>
+        <span id="copyFeedback" class="copy-feedback">copied!</span>
+      </div>
+    </div>
+
+    <!-- 3. Header & Navigation -->
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <div class="logo-box">
+            <div class="canva-logo-wrap">
+              <iframe loading="lazy" src="https://www.canva.com/design/DAHfAYE83fk/NdKBAWaYX1Fo4eIXUqtD4Q/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen"></iframe>
+            </div>
+          </div>
+          <div class="logo-credit">
+            <a href="https://www.canva.com/design/DAHfAYE83fk/NdKBAWaYX1Fo4eIXUqtD4Q/view?utm_content=DAHfAYE83fk&amp;utm_campaign=designshare&amp;utm_medium=embeds&amp;utm_source=link" target="_blank" rel="noopener">Design</a> by Cezar Yusuf
+          </div>
+        </div>
+        <div>
+          <h1 class="site-title">Bull Pad</h1>
+          <p class="site-subtitle">launch faucet-powered tokens and community-funded markets on Solana.</p>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#launch">launch</a>
+        <a href="#discover">discover</a>
+        <a href="#activity">activity</a>
+        <a href="#faucet">faucet</a>
+        <a href="#about">about</a>
+        <a href="#rules">rules</a>
+        <a href="#faq">faq</a>
+      </nav>
+
+      <div class="social-row">
+        <a class="green-link" href="https://x.com/faucetsolana_" target="_blank" rel="noopener noreferrer">𝕏 @faucetsolana_</a>
+      </div>
+
+      <hr class="header-divider" />
+    </header>
+
+    <!-- 4. Cards -->
+    <main>
+      <!-- Launchpad Control Panel -->
+      <section class="card">
+        <h2 class="card-title">launchpad control panel</h2>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-key">platform config</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">config status</span>
+            <span class="kv-val text-red">unreachable</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">platform name</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">platform trading fee</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">fee wallet</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">LP after graduation</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">launches on this config</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">supported quote assets</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">network</span>
+            <span class="kv-val">solana mainnet</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- The Original Faucet, Right Now -->
+      <section class="card">
+        <h2 class="card-title">the original faucet, right now</h2>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-key">status</span>
+            <span class="kv-val status-inline">
+              <span class="red-sq" aria-hidden="true"></span>
+              <span>dry</span>
+            </span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">current payout</span>
+            <span class="kv-val text-green">$1 ≈ -</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">faucet balance</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">sol distributed</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">claims, last 24h</span>
+            <span class="kv-val">-</span>
+          </div>
+        </div>
+        <div class="card-footer-link">
+          <a href="#faucet" class="green-link">open the faucet →</a>
+        </div>
+      </section>
+
+      <!-- How a Faucet Launch Works -->
+      <section class="card">
+        <h2 class="card-title">how a faucet launch works</h2>
+        <ol class="num-list">
+          <li>name your project and set supply.</li>
+          <li>pick a quote asset that Raydium LaunchLab supports for FaucetSol (live list above).</li>
+          <li>set aside a faucet allocation and choose the drop size and cooldown.</li>
+          <li>real wallets claim small drops; the rest of the market forms around them.</li>
+        </ol>
+      </section>
+
+      <!-- Launch a New Faucet -->
+      <section id="launch" class="card">
+        <h2 class="card-title">launch a new faucet</h2>
+
+        <div class="step-section">
+          <h3 class="step-heading">1 · TOKEN INFORMATION</h3>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="tokenName" class="form-label">name</label>
+              <input id="tokenName" type="text" class="form-input" placeholder="Whaled" />
+            </div>
+            <div class="form-group">
+              <label for="tokenTicker" class="form-label">ticker</label>
+              <input id="tokenTicker" type="text" class="form-input font-mono" placeholder="WHALE" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tokenDesc" class="form-label">description</label>
+            <textarea id="tokenDesc" rows="2" class="form-textarea"></textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="tokenLogo" class="form-label">logo (png / jpg / gif, under 2 MB)</label>
+              <input id="tokenLogo" type="file" accept="image/png,image/jpeg,image/gif" class="form-file" />
+            </div>
+            <div class="form-group">
+              <label for="tokenWebsite" class="form-label">website</label>
+              <input id="tokenWebsite" type="url" class="form-input" placeholder="https://" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="tokenX" class="form-label">x</label>
+              <input id="tokenX" type="text" class="form-input" placeholder="x.com/..." />
+            </div>
+            <div class="form-group">
+              <label for="tokenTelegram" class="form-label">telegram</label>
+              <input id="tokenTelegram" type="text" class="form-input" placeholder="telegram handle" />
+            </div>
+          </div>
+
+          <p class="form-note">supply is fixed by Raydium LaunchLab: 1,000,000,000 tokens, 6 decimals.</p>
+        </div>
+
+        <div class="step-section">
+          <h3 class="step-heading">2 · TRADING PAIR</h3>
+          <div class="pair-row">
+            <button type="button" class="pair-btn active" data-pair="SOL">
+              <span class="pair-dot-sol" aria-hidden="true"></span>
+              <span>SOL</span>
+            </button>
+            <button type="button" class="pair-btn" data-pair="USD1">
+              <span class="pair-dot-usd" aria-hidden="true">1</span>
+              <span>USD1</span>
+            </button>
+            <button type="button" class="pair-btn" data-pair="CUSTOM">
+              <span>+ enter custom mint</span>
+            </button>
+          </div>
+
+          <div id="customMintWrap" class="custom-mint-wrap">
+            <input id="customMintInput" type="text" class="form-input font-mono" placeholder="paste custom mint address" />
+          </div>
+
+          <p class="pair-preview">pair: <span id="pairTickerPreview">TICKER</span> / <span id="pairQuotePreview">SOL</span></p>
+        </div>
+
+        <div class="step-section">
+          <h3 class="step-heading">3 · LAUNCH SETTINGS (RAYDIUM DEFAULTS)</h3>
+          <div class="kv-list">
+            <div class="kv-row">
+              <span class="kv-key">curve</span>
+              <span class="kv-val">constant product</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">sold on curve</span>
+              <span class="kv-val">793,100,000 (79.31%)</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">graduation target</span>
+              <span class="kv-val">85 SOL</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">after graduation</span>
+              <span class="kv-val">Raydium CPMM pool</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">platform fee</span>
+              <span class="kv-val">-</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">faucet</span>
+              <span class="kv-val">opt-in after launch, funded by you</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-section">
+          <h3 class="step-heading">4 · REVIEW &amp; CONNECT WALLET</h3>
+          <div class="wallet-row">
+            <button id="connectPhantomBtn" type="button" class="outline-btn">connect phantom</button>
+            <button id="connectSolflareBtn" type="button" class="outline-btn">connect solflare</button>
+          </div>
+          <p id="walletStatus" class="wallet-status"></p>
+          <p class="form-note">you sign with your own wallet. FaucetSol never holds your keys. expect about 0.03 SOL in network fees and rent.</p>
+        </div>
+
+        <div class="step-section">
+          <h3 class="step-heading">5 · LAUNCH</h3>
+          <button id="launchPadBtn" type="button" class="btn-launch">launch the pad</button>
+          <p id="launchNote" class="form-note">needs a name, ticker, logo, pair and connected wallet.</p>
+        </div>
+      </section>
+
+      <!-- 2x2 Stats Grid Card -->
+      <section class="stats-grid">
+        <div class="stat-cell">
+          <div class="stat-label">sol distributed in last 24 hours</div>
+          <div class="stat-value">-</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">successful launches</div>
+          <div class="stat-value">0</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">total claims</div>
+          <div class="stat-value">-</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-label">faucet balance</div>
+          <div class="stat-value">-</div>
+        </div>
+      </section>
+
+      <!-- 5. Green Section Banners -->
+      <!-- featured faucet -->
+      <div class="section-banner">
+        <h2>featured faucet</h2>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">the original faucet</h3>
+        <p style="font-size: 13px; color: #1f2937; margin-bottom: 12px;">
+          the first FaucetSol project: $1 of SOL to anyone entering the chain, funded by the community. launches on the pad build on the same mechanics.
+        </p>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-key">payout</span>
+            <span class="kv-val">$1 of SOL per drop</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">sol distributed</span>
+            <span class="kv-val">132.83 SOL</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">eth distributed</span>
+            <span class="kv-val">7.3 ETH</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">claims distributed</span>
+            <span class="kv-val">14,827</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">status</span>
+            <span class="kv-val"><span class="badge-dry">DRY</span></span>
+          </div>
+        </div>
+        <div class="inline-links">
+          <a href="#faucet" class="green-link">open faucet</a>
+          <a href="https://solscan.io" target="_blank" rel="noopener noreferrer" class="green-link">view explorer</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">recent drops (FAUCET)</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>WALLET</th>
+                <th>AMOUNT</th>
+                <th>TX</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>-</td>
+                <td colspan="3">no drops yet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- discover faucets -->
+      <div id="discover" class="section-banner">
+        <h2>discover faucets</h2>
+      </div>
+
+      <div class="discover-controls">
+        <div class="filter-tabs">
+          <button type="button" class="filter-tab active" data-filter="all">all</button>
+          <button type="button" class="filter-tab" data-filter="active">active faucets</button>
+        </div>
+        <input id="discoverSearch" type="text" class="search-input" placeholder="search project, ticker, pair" />
+      </div>
+
+      <section class="card" style="margin-top: 0;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PROJECT</th>
+                <th>PAIR</th>
+                <th>MINT</th>
+                <th>LAUNCHED</th>
+                <th>FAUCET</th>
+                <th>VIEW</th>
+              </tr>
+            </thead>
+            <tbody id="discoverTableBody">
+              <tr>
+                <td colspan="6">no launches yet. the first faucet launches will show up here.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- activity -->
+      <div id="activity" class="section-banner">
+        <h2>activity</h2>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">recent launches</h3>
+        <p style="font-size: 13px; color: #374151;">no launches yet.</p>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">recent drops</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>PROJECT</th>
+                <th>WALLET</th>
+                <th>AMOUNT</th>
+                <th>TX</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- faucetsol faucet -->
+      <div id="faucet" class="section-banner">
+        <h2>faucetsol faucet</h2>
+      </div>
+
+      <section class="card">
+        <h3 class="card-title">the tap</h3>
+        <div class="kv-list">
+          <div class="kv-row">
+            <span class="kv-key">current payout</span>
+            <span class="kv-val text-green">$1 ≈ -</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">faucet balance</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">estimated claims remaining</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">claims distributed</span>
+            <span class="kv-val">-</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">cooldown</span>
+            <span class="kv-val">one claim per IP every 24 hours</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key">network</span>
+            <span class="kv-val">solana mainnet</span>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 14px; margin-bottom: 0;">
+          <label for="tapWalletInput" class="form-label">your solana wallet address</label>
+          <input id="tapWalletInput" type="text" class="form-input font-mono" placeholder="e.g. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" />
+        </div>
+
+        <button id="turnTapBtn" type="button" class="btn-tap">turn the tap</button>
+        <p id="tapStatusNote" class="form-note">claims run on the original faucet page with its human check. status: the tap is dry.</p>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">recent faucet drops</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>WALLET</th>
+                <th>AMOUNT</th>
+                <th>TX</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3 class="card-title">how the faucet works</h3>
+        <p style="font-size: 13px; color: #1f2937; line-height: 1.5;">
+          paste a wallet, pass a small human check, receive $1 of SOL — converted at the live price. one drop per wallet and per connection every 24 hours. no connection, no approvals, no signatures.
+        </p>
+      </section>
+
+      <!-- faucet-powered launches: why this exists -->
+      <div id="about" class="section-banner">
+        <h2>faucet-powered launches: why this exists</h2>
+      </div>
+
+      <p class="prose-block">
+        FaucetSol Launchpad combines token launches with faucet mechanics. instead of a launch being a race between bots and insiders, part of every supply is set aside as a faucet: small, rate-limited drops to real wallets. the result is a more open, community-driven launch model, where anyone entering the chain can hold a piece of what's being built.
+      </p>
+
+      <ul class="square-list">
+        <li><span class="green-sq" aria-hidden="true"></span>easier onboarding</li>
+        <li><span class="green-sq" aria-hidden="true"></span>fairer distribution</li>
+        <li><span class="green-sq" aria-hidden="true"></span>community-first participation</li>
+        <li><span class="green-sq" aria-hidden="true"></span>supports Raydium custom pairs</li>
+        <li><span class="green-sq" aria-hidden="true"></span>flexible Solana launch infrastructure</li>
+        <li><span class="green-sq" aria-hidden="true"></span>faucet utility from day one</li>
+      </ul>
+
+      <!-- rules -->
+      <div id="rules" class="section-banner">
+        <h2>rules</h2>
+      </div>
+
+      <ol class="num-list" style="margin: 0 16px;">
+        <li>every launch reserves a faucet allocation, distributed by claim.</li>
+        <li>claims are rate-limited per wallet and per connection.</li>
+        <li>claimant wallets must show real past activity.</li>
+        <li>creator allocations can be vested or locked at launch.</li>
+      </ol>
+
+      <!-- faq -->
+      <div id="faq" class="section-banner">
+        <h2>faq</h2>
+      </div>
+
+      <div class="faq-list">
+        <article class="faq-item">
+          <h3 class="faq-q">is the launchpad live?</h3>
+          <p class="faq-a">yes — FaucetSol is live on Solana mainnet. real token launches, public coin pages, and creator faucet setup are available now. launches are signed by your wallet and listed after onchain confirmation.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">can i pair against something other than SOL?</h3>
+          <p class="faq-a">yes — choose from the supported quote assets shown in the launch form. available pairs come from the live Raydium LaunchLab configuration.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">which wallets can i use to launch?</h3>
+          <p class="faq-a">Phantom and Solflare are supported. you approve and sign launch transactions in your own wallet; FaucetSol never asks for your seed phrase or private key.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">does my coin get its own page?</h3>
+          <p class="faq-a">yes — confirmed launches get a public coin page with token details, launch information, community links, and faucet status. if you leave the website blank, your FaucetSol coin page becomes the public website automatically.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">how do i turn on my coin's faucet?</h3>
+          <p class="faq-a">after launching, open your coin page with the creator wallet, configure the faucet, and fund its distribution wallet with your tokens. until setup is complete, the page says the creator has not configured this faucet yet.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">is the original SOL faucet still available?</h3>
+          <p class="faq-a">yes — open the faucet page to claim $1 of SOL at the live SOL price, subject to wallet eligibility, human verification, and the 24-hour wallet and connection cooldowns. drops are available while the faucet has enough funds.</p>
+        </article>
+
+        <article class="faq-item">
+          <h3 class="faq-q">do i need SOL to launch?</h3>
+          <p class="faq-a">yes — your wallet needs enough SOL for network fees and launch costs, plus any initial buy you choose. review the amounts before approving the transactions.</p>
+        </article>
+      </div>
+    </main>
+
+    <!-- 6. Footer -->
+    <footer class="site-footer">
+      <nav class="nav-links" style="margin-top: 0;" aria-label="Footer navigation">
+        <a href="#launch">launch</a>
+        <a href="#discover">discover</a>
+        <a href="#activity">activity</a>
+        <a href="#faucet">faucet</a>
+        <a href="#about">about</a>
+        <a href="#rules">rules</a>
+        <a href="#faq">faq</a>
+      </nav>
+      <p class="footer-tagline">a faucet for projects, and projects for the community.</p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var CA_TEXT = 'BDPCC3ktbmfKY3Q2rWK3gSUw7NwqXQCbh7Mf33nanbRW';
+
+      // Copy CA Button
+      var copyBtn = document.getElementById('copyCaBtn');
+      var copyFeedback = document.getElementById('copyFeedback');
+      var copyTimer = null;
+
+      copyBtn.addEventListener('click', function () {
+        var temp = document.createElement('textarea');
+        temp.value = CA_TEXT;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+        } catch (e) {}
+        document.body.removeChild(temp);
+
+        copyFeedback.classList.add('visible');
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          copyFeedback.classList.remove('visible');
+        }, 1800);
+      });
+
+      // Trading Pair Selector & Live Ticker Preview
+      var tickerInput = document.getElementById('tokenTicker');
+      var pairTickerPreview = document.getElementById('pairTickerPreview');
+      var pairQuotePreview = document.getElementById('pairQuotePreview');
+      var customMintWrap = document.getElementById('customMintWrap');
+      var customMintInput = document.getElementById('customMintInput');
+      var pairBtns = document.querySelectorAll('.pair-btn');
+      var selectedPair = 'SOL';
+
+      tickerInput.addEventListener('input', function () {
+        var val = tickerInput.value.trim().toUpperCase();
+        pairTickerPreview.textContent = val || 'TICKER';
+      });
+
+      pairBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          pairBtns.forEach(function (b) {
+            b.classList.remove('active');
+          });
+          this.classList.add('active');
+          selectedPair = this.getAttribute('data-pair');
+
+          if (selectedPair === 'CUSTOM') {
+            customMintWrap.classList.add('visible');
+            var cVal = customMintInput.value.trim();
+            pairQuotePreview.textContent = cVal ? cVal.slice(0, 6) + '...' : 'CUSTOM';
+          } else {
+            customMintWrap.classList.remove('visible');
+            pairQuotePreview.textContent = selectedPair;
+          }
+        });
+      });
+
+      customMintInput.addEventListener('input', function () {
+        if (selectedPair === 'CUSTOM') {
+          var cVal = customMintInput.value.trim();
+          pairQuotePreview.textContent = cVal ? cVal.slice(0, 6) + '...' : 'CUSTOM';
+        }
+      });
+
+      // Turn the Tap Feedback
+      var turnTapBtn = document.getElementById('turnTapBtn');
+      var tapWalletInput = document.getElementById('tapWalletInput');
+      var tapStatusNote = document.getElementById('tapStatusNote');
+
+      turnTapBtn.addEventListener('click', function () {
+        var addr = tapWalletInput.value.trim();
+        if (!addr) {
+          tapStatusNote.textContent = 'enter a solana wallet address first. status: the tap is dry.';
+          tapStatusNote.style.color = '#dc2626';
+        } else {
+          tapStatusNote.textContent = 'claims run on the original faucet page with its human check. status: the tap is dry.';
+          tapStatusNote.style.color = '#4b5563';
+        }
+      });
+    })();
+  </script>
+<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"></script>
+<script>window.solanaWeb3||document.write('<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
+<script>window.solanaWeb3||document.write('<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
+<script>
+const $=id=>document.getElementById(id);
+let wallet=null;
+const say=m=>{$("launchNote").textContent=m;$("launchNote").style.color=""};
+const KEY="sb_publishable_WH1SJ15rk6kLJ4EkI7haWQ_lpBAA5bF",DB="https://jmptsaetskzedjamitfd.supabase.co/rest/v1/bull_tokens";
+async function connect(w,label){
+  const st=$("walletStatus");st.classList.add("visible");
+  if(!w){st.textContent="Open this site in your "+label+" app browser.";return}
+  try{await w.connect();wallet=w;const a=w.publicKey.toString();st.textContent="connected: "+label+" ("+a.slice(0,4)+"..."+a.slice(-4)+")"}
+  catch(e){st.textContent="not connected: "+e.message}
+}
+$("connectPhantomBtn").onclick=()=>connect(window.phantom?.solana,"Phantom");
+$("connectSolflareBtn").onclick=()=>connect(window.solflare,"Solflare");
+let rows=[];
+function draw(){
+  const q=$("discoverSearch").value.trim().toLowerCase(),body=$("discoverTableBody");
+  const list=rows.filter(t=>(t.name+" "+t.symbol+" sol").toLowerCase().includes(q));
+  body.replaceChildren(...list.map(t=>{
+    const tr=document.createElement("tr"),link=document.createElement("a");
+    link.href="https://solscan.io/token/"+encodeURIComponent(t.mint)+"?cluster=devnet";link.target="_blank";link.textContent="view";
+    [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",link].forEach((v,i)=>{
+      const td=document.createElement("td");td.append(v);
+      if(i===0&&t.image?.startsWith("data:image/jpeg;")){const im=new Image();im.src=t.image;im.alt="";im.width=im.height=24;td.prepend(im," ")}
+      if(i===0&&t.description) td.title=t.description;
+      tr.append(td);
+    });
+    return tr;
+  }));
+  if(!list.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=6;td.textContent="no launches found."}
+}
+async function load(){
+  try{
+    const r=await fetch(DB+"?select=*&order=created_at.desc&limit=30",{headers:{apikey:KEY}});
+    if(!r.ok) throw 0;
+    rows=await r.json();draw();
+  }catch{$("discoverTableBody").textContent="could not load launches."}
+}
+$("discoverSearch").oninput=draw;
+async function save(mint){
+  try{
+    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint})});
+    if(r.ok) load();
+    return r.ok;
+  }catch{return false}
+}
+async function putProfile(mint,file,description){
+  const w=wallet,creator=w.publicKey.toString(),time=Date.now();
+    const bmp=await createImageBitmap(file),c=document.createElement("canvas"),side=Math.min(bmp.width,bmp.height);
+    c.width=c.height=128;
+    c.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,128,128);
+    const image=c.toDataURL("image/jpeg",.8);
+    const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(description+image)))));
+    const text=`BULL token profile\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`;
+    say("Sign the message in Phantom…");
+    const {signature}=await w.signMessage(new TextEncoder().encode(text),"utf8");
+    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint,description,image,creator,time,signature:btoa(String.fromCharCode(...signature))})});
+    const j=await r.json();
+    say(j.ok?"Saved. Check Explore.":"Failed: "+(j.error||r.status));
+    return j.ok;
+}
+$("launchPadBtn").onclick=async()=>{
+  const w=wallet;
+  if(!w?.publicKey){say("Connect a wallet first.");return}
+  if(document.querySelector(".pair-btn.active").dataset.pair!=="SOL"){say("Only the SOL pair is supported for now.");return}
+  const enc=new TextEncoder(),name=$("tokenName").value.trim(),sym=$("tokenTicker").value.trim();
+  if(!name||!sym||enc.encode(name).length>32||enc.encode(sym).length>10){say("Enter a name and a short ticker.");return}
+  if(!window.solanaWeb3){say("The Solana library could not load. Check your internet or VPN, then refresh.");return}
+  $("launchPadBtn").disabled=true;
+  try{
+    const S=solanaWeb3,K=x=>new S.PublicKey(x),c=new S.Connection("https://api.devnet.solana.com","confirmed");
+    const TOKEN=K("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),ATA=K("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),META=K("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+    const me=w.publicKey,mint=S.Keypair.generate(),m=mint.publicKey,sys=S.SystemProgram.programId;
+    const ata=S.PublicKey.findProgramAddressSync([me.toBytes(),TOKEN.toBytes(),m.toBytes()],ATA)[0];
+    const meta=S.PublicKey.findProgramAddressSync([enc.encode("metadata"),META.toBytes(),m.toBytes()],META)[0];
+    const a=(pubkey,isWritable=false,isSigner=false)=>({pubkey,isWritable,isSigner});
+    const ix=(programId,keys,data)=>new S.TransactionInstruction({programId,keys,data:Uint8Array.from(data)});
+    const str=t=>{const b=enc.encode(t);return[b.length,0,0,0,...b]};
+    const amount=new Uint8Array(8);new DataView(amount.buffer).setBigUint64(0,1000000000n*1000000n,true);
+    const tx=new S.Transaction().add(
+      S.SystemProgram.createAccount({fromPubkey:me,newAccountPubkey:m,space:82,lamports:await c.getMinimumBalanceForRentExemption(82),programId:TOKEN}),
+      ix(TOKEN,[a(m,true)],[20,6,...me.toBytes(),0]),
+      ix(ATA,[a(me,true,true),a(ata,true),a(me),a(m),a(sys),a(TOKEN)],[1]),
+      ix(TOKEN,[a(m,true),a(ata,true),a(me,false,true)],[7,...amount]),
+      ix(META,[a(meta,true),a(m),a(me,false,true),a(me,true,true),a(me),a(sys)],[33,...str(name),...str(sym),...str(""),0,0,0,0,0,1,0]),
+      ix(TOKEN,[a(m,true),a(me,false,true)],[6,0,0])
+    );
+    const bh=await c.getLatestBlockhash();
+    tx.feePayer=me;tx.recentBlockhash=bh.blockhash;
+    say("Approve in Phantom…");
+    const signed=await w.signTransaction(tx);signed.partialSign(mint);
+    const sig=await c.sendRawTransaction(signed.serialize());
+    say("Waiting for confirmation…");
+    const done=await c.confirmTransaction({signature:sig,...bh});
+    if(done.value.err) throw Error("The transaction failed.");
+    const saved=await save(m.toBase58(),name,sym);say(saved?"Token launched and listed!":"Token launched, but saving to Explore failed.");
+    const file=$("tokenLogo").files[0];
+    if(saved&&file){
+      try{if(await putProfile(m.toBase58(),file,$("tokenDesc").value.trim().slice(0,200))) say("Token launched with its picture!")}
+      catch(e){say("Token launched and listed, but the picture was not saved: "+e.message)}
+    }
+  }catch(e){say("Failed: "+e.message)}
+  $("launchPadBtn").disabled=false;
+};
+load();
+</script>
+</body>
+</html>
