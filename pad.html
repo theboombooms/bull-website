@@ -1452,7 +1452,9 @@ function draw(){
   body.replaceChildren(...list.map(t=>{
     const tr=document.createElement("tr"),link=document.createElement("a");
     link.href="https://solscan.io/token/"+encodeURIComponent(t.mint)+"?cluster=devnet";link.target="_blank";link.textContent="view";
-    [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",link].forEach((v,i)=>{
+    const view=document.createElement("span");view.append(link);
+    [["website","web"],["x","X"],["telegram","TG"]].forEach(([k,label])=>{if(t[k]?.startsWith("https://")){const l=document.createElement("a");l.href=t[k];l.target="_blank";l.rel="noopener noreferrer";l.textContent=label;view.append(" · ",l)}});
+    [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",view].forEach((v,i)=>{
       const td=document.createElement("td");td.append(v);
       if(i===0&&t.image?.startsWith("data:image/jpeg;")){const im=new Image();im.src=t.image;im.alt="";im.width=im.height=24;td.prepend(im," ")}
       if(i===0&&t.description) td.title=t.description;
@@ -1461,6 +1463,20 @@ function draw(){
     return tr;
   }));
   if(!list.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=6;td.textContent="no launches found."}
+}
+async function putLinks(mint){
+  const v=id=>$(id).value.trim(),user=(id,host)=>{const u=v(id).replace(/^(https?:\/\/)?(www\.)?((x|twitter)\.com|t\.me)\//i,"").replace(/^@/,"").replace(/\/$/,"");return u?host+u:""};
+  const web=v("tokenWebsite"),website=web?"https://"+web.replace(/^(https?:\/\/)?/i,""):"";
+  const x=user("tokenX","https://x.com/"),telegram=user("tokenTelegram","https://t.me/");
+  if(!(web&&web!=="https://")&&!x&&!telegram) return false;
+  const site=web==="https://"?"":website,creator=wallet.publicKey.toString(),time=Date.now();
+  const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode([site,x,telegram].join("\n"))))));
+  say("Sign once more for the social links…");
+  const {signature}=await wallet.signMessage(new TextEncoder().encode(`BULL token links\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`),"utf8");
+  const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint,website:site,x,telegram,creator,time,signature:btoa(String.fromCharCode(...signature))})});
+  const j=await r.json();
+  if(!j.ok) throw Error(j.error||r.status);
+  return true;
 }
 async function load(){
   try{
@@ -1531,6 +1547,11 @@ $("launchPadBtn").onclick=async()=>{
     if(saved&&file){
       try{if(await putProfile(m.toBase58(),file,$("tokenDesc").value.trim().slice(0,200))) say("Token launched with its picture!")}
       catch(e){say("Token launched and listed, but the picture was not saved: "+e.message)}
+    }
+    if(saved){
+      try{if(await putLinks(m.toBase58())) say("Token launched with its links!")}
+      catch(e){say("Token launched, but links were not saved: "+e.message)}
+      load();
     }
   }catch(e){say("Failed: "+e.message)}
   $("launchPadBtn").disabled=false;
