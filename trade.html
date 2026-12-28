@@ -9,15 +9,22 @@ a{color:#b9ff2c}
 </style></head><body>
 <h1>BULL trade test</h1><p>Devnet only. Tap in order. <a href="index.html">Back to BULL</a></p>
 <button id="connect">1. Connect Phantom</button>
+<label>Pool pair <select id="pair"><option>SOL</option><option>USDC</option></select></label>
 <button id="create">2. Create test pool</button>
-<button id="buy">3. Buy with 0.01 SOL</button>
+<button id="buy">3. Buy (0.01 SOL or 1 USDC)</button>
 <button id="sell">4. Sell my tokens</button>
+<button id="claim">5. Claim creator fees</button>
 <div id="log">Loading…</div>
 <script type="module">
 const $=id=>document.getElementById(id),say=m=>$("log").textContent=m;
 let W,S,D,BN,con,client,busy=false;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
-let config=store.get("cfg"),mint=store.get("mint");
+let config,mint;
+const PAIRS={SOL:{q:"So11111111111111111111111111111111111111112",dec:"NINE",prices:[0.000000001,0.000000004],buy:10000000},USDC:{q:"4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU",dec:"SIX",prices:[0.000001,0.000004],buy:1000000}};
+const pair=()=>PAIRS[$("pair").value],quoteMint=()=>new S.PublicKey(pair().q);
+function loadPair(){const k=$("pair").value;config=store.get("cfg2"+k);mint=store.get("mint2"+k)}
+$("pair").value=store.get("pair")||"SOL";loadPair();
+$("pair").onchange=()=>{store.set("pair",$("pair").value);loadPair();say($("pair").value+" pair selected."+(mint?" Token: "+mint:" No pool yet."))};
 try{
   globalThis.Buffer=(await import("https://esm.sh/buffer@6.0.3")).Buffer;
   S=await import("https://esm.sh/@solana/web3.js@1.98.0");
@@ -50,17 +57,16 @@ async function send(tx,...signers){
 }
 function settings(){
   return D.buildCurveWithCustomSqrtPrices({
-    token:{tokenType:D.TokenType.SPLToken,tokenBaseDecimal:D.TokenDecimal.SIX,tokenQuoteDecimal:D.TokenDecimal.NINE,tokenAuthorityOption:D.TokenAuthorityOption.PartnerUpdateAuthority,totalTokenSupply:1000000000,leftover:1000},
-    fee:{baseFeeParams:{baseFeeMode:D.BaseFeeMode.FeeSchedulerLinear,feeSchedulerParam:{startingFeeBps:100,endingFeeBps:100,numberOfPeriod:0,totalDuration:0}},dynamicFeeEnabled:false,collectFeeMode:D.CollectFeeMode.QuoteToken,creatorTradingFeePercentage:0,poolCreationFee:0,enableFirstSwapWithMinFee:false},
+    token:{tokenType:D.TokenType.SPLToken,tokenBaseDecimal:D.TokenDecimal.SIX,tokenQuoteDecimal:D.TokenDecimal[pair().dec],tokenAuthorityOption:D.TokenAuthorityOption.PartnerUpdateAuthority,totalTokenSupply:1000000000,leftover:1000},
+    fee:{baseFeeParams:{baseFeeMode:D.BaseFeeMode.FeeSchedulerLinear,feeSchedulerParam:{startingFeeBps:100,endingFeeBps:100,numberOfPeriod:0,totalDuration:0}},dynamicFeeEnabled:false,collectFeeMode:D.CollectFeeMode.QuoteToken,creatorTradingFeePercentage:100,poolCreationFee:0,enableFirstSwapWithMinFee:false},
     migration:{migrationOption:D.MigrationOption.MET_DAMM_V2,migrationFeeOption:D.MigrationFeeOption.Customizable,migrationFee:{feePercentage:0,creatorFeePercentage:0},migratedPoolFee:{collectFeeMode:D.MigratedCollectFeeMode.QuoteToken,dynamicFee:D.DammV2DynamicFeeMode.Enabled,poolFeeBps:100,baseFeeMode:D.DammV2BaseFeeMode.FeeTimeSchedulerLinear}},
     liquidityDistribution:{partnerLiquidityPercentage:0,partnerPermanentLockedLiquidityPercentage:100,creatorLiquidityPercentage:0,creatorPermanentLockedLiquidityPercentage:0},
     lockedVesting:{totalLockedVestingAmount:0,numberOfVestingPeriod:0,cliffUnlockAmount:0,totalVestingDuration:0,cliffDurationFromMigrationTime:0},
     activationType:D.ActivationType.Timestamp,
-    sqrtPrices:D.createSqrtPrices([0.000000001,0.000000004],D.TokenDecimal.SIX,D.TokenDecimal.NINE),
+    sqrtPrices:D.createSqrtPrices(pair().prices,D.TokenDecimal.SIX,D.TokenDecimal[pair().dec]),
     liquidityWeights:[1]
   });
 }
-const NATIVE=()=>new S.PublicKey("So11111111111111111111111111111111111111112");
 run("connect",async()=>{
   W=window.phantom?.solana;
   if(!W)throw Error("Open this page in Phantom’s browser.");
@@ -71,19 +77,19 @@ run("create",async()=>{
   const me=W.publicKey;
   if(!config){
     const c=S.Keypair.generate();
-    await send(await client.partner.createConfig2({config:c.publicKey,feeClaimer:me,leftoverReceiver:me,payer:me,quoteMint:NATIVE(),...settings()}),c);
-    config=c.publicKey.toBase58();store.set("cfg",config);
+    await send(await client.partner.createConfig2({config:c.publicKey,feeClaimer:me,leftoverReceiver:me,payer:me,quoteMint:quoteMint(),...settings()}),c);
+    config=c.publicKey.toBase58();store.set("cfg2"+$("pair").value,config);
   }
   const m=S.Keypair.generate();
   await send(await client.creator.createPool({baseMint:m.publicKey,config:new S.PublicKey(config),name:"Bull Trade Test",symbol:"BTT",uri:location.origin,payer:me,poolCreator:me}),m);
-  mint=m.publicKey.toBase58();store.set("mint",mint);
+  mint=m.publicKey.toBase58();store.set("mint2"+$("pair").value,mint);
   say("Pool created. Token: "+mint);
 });
 async function swap(sell){
   if(!mint)throw Error("Create a test pool first.");
   const base=new S.PublicKey(mint),cfgKey=new S.PublicKey(config);
-  const pool=D.deriveDbcPoolAddress(NATIVE(),base,cfgKey);
-  let amountIn=new BN(10000000);
+  const pool=D.deriveDbcPoolAddress(quoteMint(),base,cfgKey);
+  let amountIn=new BN(pair().buy);
   if(sell){
     const held=await con.getParsedTokenAccountsByOwner(W.publicKey,{mint:base});
     amountIn=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
@@ -95,6 +101,12 @@ async function swap(sell){
   const sig=await send(await client.pool.swap2({owner:W.publicKey,payer:W.publicKey,pool,swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn,minimumAmountOut:quote.minimumAmountOut,referralTokenAccount:null}));
   say((sell?"Sold!":"Bought!")+"\nhttps://solscan.io/tx/"+sig+"?cluster=devnet");
 }
+run("claim",async()=>{
+  if(!mint)throw Error("Create a pool first.");
+  const me=W.publicKey,pool=D.deriveDbcPoolAddress(quoteMint(),new S.PublicKey(mint),new S.PublicKey(config)),max=new BN("18446744073709551615");
+  const sig=await send(await client.creator.claimCreatorTradingFeeToReceiver({creator:me,payer:me,pool,maxBaseAmount:max,maxQuoteAmount:max,receiver:me}));
+  say("Fees claimed!\nhttps://solscan.io/tx/"+sig+"?cluster=devnet");
+});
 run("buy",()=>swap(false));
 run("sell",()=>swap(true));
 </script></body></html>
