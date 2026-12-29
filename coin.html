@@ -788,6 +788,9 @@
 <p id="claimNote" class="form-note"></p>
 <h3 class="step-heading">creator setup</h3>
 <p class="form-note">1. send your coins to this address: <span id="fAddr" class="font-mono" style="word-break:break-all">-</span><br>2. connect the creator wallet above, set coins per claim (0 turns it off), and save. coins sent to the faucet cannot be taken back.</p>
+<input id="fundAmt" class="form-input" inputmode="numeric" placeholder="coins to send to the faucet">
+<button id="fund" type="button" class="outline-btn" style="margin:8px 0">send coins to faucet</button>
+<p id="fundNote" class="form-note"></p>
 <input id="perClaim" class="form-input" inputmode="numeric" placeholder="coins per claim">
 <button id="setup" type="button" class="outline-btn" style="margin-top:8px">save faucet</button>
 <p id="setupNote" class="form-note"></p>
@@ -935,6 +938,28 @@ async function act(button, note, work) {
 $("claim").onclick = () => act("claim", "claimNote", async () => {
   const j = await api("/api/claim", { mint: MINT, wallet: $("claimTo").value.trim() });
   return "sent. tx: " + j.tx.slice(0, 12) + "…";
+});
+$("fund").onclick = () => act("fund", "fundNote", async () => {
+  if (!wallet?.publicKey) throw Error("connect your wallet first");
+  const coins = Number($("fundAmt").value.trim());
+  if (!Number.isInteger(coins) || coins <= 0) throw Error("type a whole number of coins");
+  const { S, c } = await lib(), owner = wallet.publicKey, mint = new S.PublicKey(MINT);
+  const to = new S.PublicKey((await api("/api/faucet?mint=" + encodeURIComponent(MINT))).address);
+  const TOKEN = new S.PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), ATA = new S.PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+  const sol = await c.getBalance(owner);
+  if (sol < 3000000) throw Error("not enough devnet SOL: " + sol / 1e9 + " (need 0.003)");
+  const units = BigInt(coins) * 1000000n;
+  const list = (await c.getParsedTokenAccountsByOwner(owner, { mint })).value;
+  const source = list.find(a => BigInt(a.account.data.parsed.info.tokenAmount.amount) >= units);
+  if (!source) throw Error("this wallet holds " + list.reduce((n, a) => n + a.account.data.parsed.info.tokenAmount.uiAmount, 0) + " of this coin");
+  const dest = S.PublicKey.findProgramAddressSync([to.toBuffer(), TOKEN.toBuffer(), mint.toBuffer()], ATA)[0];
+  const key = (pubkey, isWritable, isSigner = false) => ({ pubkey, isWritable, isSigner });
+  const amount = new Uint8Array(10);
+  amount[0] = 12; new DataView(amount.buffer).setBigUint64(1, units, true); amount[9] = 6;
+  await send(new S.Transaction().add(
+    new S.TransactionInstruction({ programId: ATA, data: Buffer.from([1]), keys: [key(owner, true, true), key(dest, true), key(to, false), key(mint, false), key(S.SystemProgram.programId, false), key(TOKEN, false)] }),
+    new S.TransactionInstruction({ programId: TOKEN, data: Buffer.from(amount), keys: [key(source.pubkey, true), key(mint, false), key(dest, true), key(owner, false, true)] })));
+  return "sent " + coins + " coins to the faucet.";
 });
 $("setup").onclick = () => act("setup", "setupNote", async () => {
   if (!wallet?.publicKey) throw Error("connect the creator wallet first");
