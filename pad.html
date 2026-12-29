@@ -1090,6 +1090,16 @@
       </section>
 
       <!-- 5. Green Section Banners -->
+      <section class="card" id="special">
+        <h3 class="card-title">special faucet · 0.05 devnet SOL</h3>
+        <p class="form-note">needs a GitHub account at least 30 days old and a Cloudflare human check. once a day.</p>
+        <input id="spWallet" type="text" class="form-input font-mono" placeholder="your devnet wallet address" />
+        <button id="spLogin" type="button" class="outline-btn" style="margin-top:8px">1. sign in with GitHub</button>
+        <div id="spCheck" style="margin-top:8px"></div>
+        <button id="spConfirm" type="button" class="outline-btn" style="margin-top:8px" disabled>2. confirm airdrop request</button>
+        <p id="spNote" class="form-note"></p>
+      </section>
+
       <!-- featured tap -->
       <div class="section-banner">
         <h2>featured tap</h2>
@@ -1787,7 +1797,7 @@ loadStats();
 <script>
 // Add your Turnstile site key here to turn on the bot check.
 (() => {
-  const SITEKEY = "";
+  const SITEKEY = window.BULL.turnstileSiteKey || "";
   if (!SITEKEY) return;
   let token = "", widget;
   const box = document.body.appendChild(document.createElement("div"));
@@ -1876,6 +1886,47 @@ addEventListener("keydown", e => {
   e.preventDefault();
   box.value = box.dataset.fill;
 });
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), note = m => { $("spNote").textContent = m; };
+  const { githubClientId, turnstileSiteKey, api } = window.BULL;
+  if (!githubClientId || !turnstileSiteKey) { $("spLogin").disabled = true; note("special faucet is not set up yet."); return; }
+  const query = new URLSearchParams(location.search);
+  let code = query.get("code"), captcha = "", widget;
+  if (code && query.get("state") !== sessionStorage.getItem("ghState")) code = null;
+  if (query.has("code")) history.replaceState(null, "", location.pathname + "#special");
+  const ready = () => { $("spConfirm").disabled = !(code && captcha); };
+  $("spWallet").value = sessionStorage.getItem("spWallet") || "";
+  $("spLogin").onclick = () => {
+    const state = crypto.randomUUID();
+    sessionStorage.setItem("ghState", state);
+    sessionStorage.setItem("spWallet", $("spWallet").value.trim());
+    location.href = "https://github.com/login/oauth/authorize?" + new URLSearchParams({ client_id: githubClientId, state, redirect_uri: location.origin + location.pathname });
+  };
+  if (!code) return;
+  $("spLogin").textContent = "1. GitHub signed in ✓";
+  $("special").scrollIntoView();
+  const draw = () => {
+    if (!window.turnstile) return setTimeout(draw, 200);
+    widget = turnstile.render($("spCheck"), { sitekey: turnstileSiteKey, callback: t => { captcha = t; ready(); }, "expired-callback": () => { captcha = ""; ready(); } });
+  };
+  if (!document.querySelector('script[src*="turnstile"]')) document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  draw();
+  $("spConfirm").onclick = async () => {
+    $("spConfirm").disabled = true;
+    note("sending…");
+    try {
+      const r = await fetch(api + "/api/special", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ wallet: $("spWallet").value.trim(), code, captcha }) });
+      const j = await r.json();
+      if (!j.ok) throw Error(j.error);
+      note("sent " + j.amount + " devnet SOL. tx: " + j.tx.slice(0, 12) + "…");
+    } catch (e) { note("failed: " + e.message); }
+    // A GitHub code works once, so sign in again for another try.
+    code = null; captcha = ""; turnstile.reset(widget);
+    $("spLogin").textContent = "1. sign in with GitHub";
+  };
+})();
 </script>
 </body>
 </html>

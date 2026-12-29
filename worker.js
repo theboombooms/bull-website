@@ -420,6 +420,61 @@ async function human(body, env, request) {
   if (!(await r.json()).success) throw fail("Please complete the human check", 403);
 }
 
+// ===== Special faucet: GitHub account age + Cloudflare human check =====
+async function githubUser(code, env) {
+  const headers = { Accept: "application/json", "User-Agent": "bull-pad" };
+  const t = await (await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST", headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ client_id: env.GITHUB_CLIENT_ID, client_secret: env.GITHUB_CLIENT_SECRET, code })
+  })).json();
+  if (!t.access_token) throw fail("GitHub sign-in expired, please sign in again", 401);
+  const r = await fetch("https://api.github.com/user", { headers: { ...headers, Authorization: "Bearer " + t.access_token } });
+  if (!r.ok) throw fail("Could not read your GitHub account", 502);
+  return r.json();
+}
+
+async function special(b, env, request) {
+  if (!env.TURNSTILE_SECRET || !env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) throw fail("Special faucet is not set up", 503);
+  need(b, "wallet");
+  if (typeof b.code !== "string" || !b.code || b.code.length > 100) throw fail("Sign in with GitHub first", 401);
+  const to = b58(b.wallet);
+  if (to.length !== 32) throw fail("Bad address");
+  await human(b, env, request);
+  const user = await githubUser(b.code, env);
+  const minDays = Number(env.GITHUB_MIN_DAYS || 30);
+  if (!(Date.now() - Date.parse(user.created_at) >= minDays * 86400000))
+    throw fail("GitHub account too new (it must be at least " + minDays + " days old)", 403);
+
+  const amount = 0.05, secret = b58(env.FAUCET_KEY), day = new Date().toISOString().slice(0, 10);
+  const ip = await sha(day + (request.headers.get("CF-Connecting-IP") || "local-dev"));
+  const ins = await db(env, "bull_special_drops", "POST", { day, github_id: user.id, wallet: b.wallet, ip });
+  if (ins.status === 409) throw fail("Already claimed today", 429);
+  if (ins.status === 429) throw fail("Daily limit reached", 429);
+  if (!ins.ok) return dbFail(ins.status);
+  const [row] = await ins.json();
+  const mark = f => db(env, "bull_special_drops?id=eq." + row.id, "PATCH", f).catch(e => console.error("mark:", e));
+
+  let tx, sending = false;
+  try {
+    const lamports = new Uint8Array(8);
+    new DataView(lamports.buffer).setBigUint64(0, BigInt(amount * 1e9), true);
+    const { value } = await rpc("getLatestBlockhash", [{ commitment: "confirmed" }]);
+    const msg = new Uint8Array([1, 0, 1, 3, ...secret.slice(32), ...to, ...new Array(32).fill(0), ...b58(value.blockhash),
+      1, 2, 2, 0, 1, 12, 2, 0, 0, 0, ...lamports]);
+    const pkcs8 = new Uint8Array([48,46,2,1,0,48,5,6,3,43,101,112,4,34,4,32, ...secret.slice(0, 32)]);
+    const key = await crypto.subtle.importKey("pkcs8", pkcs8, { name: "Ed25519" }, false, ["sign"]);
+    const sig = new Uint8Array(await crypto.subtle.sign("Ed25519", key, msg));
+    sending = true;
+    tx = await rpc("sendTransaction", [btoa(String.fromCharCode(1, ...sig, ...msg)), { encoding: "base64" }]);
+  } catch (e) {
+    console.error("special failed:", e);
+    await mark({ status: sending && !e.rpcRejected ? "unknown" : "failed" });
+    throw fail("Could not send SOL, please try again later", 502);
+  }
+  await mark({ tx, status: "sent" });
+  return reply({ ok: true, tx, amount });
+}
+
 export default {
   async fetch(request, env) {
     RPC = env.RPC_URL || RPC;
@@ -427,9 +482,9 @@ export default {
     const path = new URL(request.url).pathname;
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     const post = { "/api/token": saveToken, "/api/fee-wallet": saveWallet,
-      "/api/profile": saveProfile, "/api/links": saveLinks, "/api/tap": tap, "/api/faucet-setup": setupFaucet, "/api/claim": claim }[path];
+      "/api/profile": saveProfile, "/api/links": saveLinks, "/api/tap": tap, "/api/faucet-setup": setupFaucet, "/api/claim": claim, "/api/special": special }[path];
     // Without FAUCET_KEY the tap and creator faucets are fully off.
-    if (!env.FAUCET_KEY && ["/api/tap", "/api/claim", "/api/faucet-setup"].includes(path))
+    if (!env.FAUCET_KEY && ["/api/tap", "/api/claim", "/api/faucet-setup", "/api/special"].includes(path))
       return reply({ ok: false, error: "Faucet is not available here" }, 403);
     if (request.method === "POST" && post) {
       try {

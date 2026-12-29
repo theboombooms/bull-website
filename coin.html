@@ -1022,7 +1022,7 @@ faucet();
 </script><script>
 // Add your Turnstile site key here to turn on the bot check.
 (() => {
-  const SITEKEY = "";
+  const SITEKEY = window.BULL.turnstileSiteKey || "";
   if (!SITEKEY) return;
   let token = "", widget;
   const box = document.body.appendChild(document.createElement("div"));
