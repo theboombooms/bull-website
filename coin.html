@@ -762,7 +762,8 @@
       font-size: 13px;
       color: #4b5563;
     }
-  </style></head><body>
+  </style><script src="config.js"></script>
+</head><body>
 <main style="max-width:520px;margin:0 auto;padding:16px">
 <p><a class="green-link" href="pad.html">← BULL PAD</a> · solana devnet</p>
 <section class="card">
@@ -824,7 +825,7 @@ async function connect(w, label) {
 $("connectPhantomBtn").onclick = () => connect(window.phantom?.solana, "Phantom");
 $("connectSolflareBtn").onclick = () => connect(window.solflare, "Solflare");
 
-const CONFIG = "8Vu4ZvqX3mpTFXvDcbhwbJBMMyZ8CLW6rtkYdx1x75Jg"; // Shared pool config address
+const CONFIG = BULL.poolConfig; // Shared pool config address
 const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
 if (location.search === "?config") void 0;
 let L;
@@ -835,7 +836,7 @@ async function lib() {
   const S = await import("https://esm.sh/@solana/web3.js@1.98.0");
   const BN = (await import("https://esm.sh/bn.js@5.2.1")).default;
   const D = await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
-  const c = new S.Connection("https://api.devnet.solana.com", "confirmed");
+  const c = new S.Connection(BULL.rpc, "confirmed");
   return L = { S, BN, D, c, client: new D.DynamicBondingCurveClient(c, "confirmed") };
 }
 
@@ -900,7 +901,7 @@ async function trade(mint, sell, text) {
 (async () => {
   try {
     const mint = new URLSearchParams(location.search).get("mint");
-    const data = await (await fetch("https://bull-api.pooheyyt.workers.dev/api/tokens", { cache: "no-store" })).json();
+    const data = await (await fetch((BULL.api + "/api/tokens"), { cache: "no-store" })).json();
     const t = data.ok && data.tokens.find(x => x.mint === mint);
     if (!t) { $("title").textContent = data.ok ? "coin not found" : "could not load coin"; return; }
     $("title").textContent = document.title = t.name + " ($" + t.symbol + ")";
@@ -918,7 +919,7 @@ async function trade(mint, sell, text) {
   } catch { $("title").textContent = "could not load coin"; }
 })();
 
-const API = "https://bull-api.pooheyyt.workers.dev", MINT = new URLSearchParams(location.search).get("mint");
+const API = BULL.api, MINT = new URLSearchParams(location.search).get("mint");
 async function api(path, body) {
   const r = await fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
   const j = await r.json().catch(() => ({}));
@@ -999,4 +1000,22 @@ $("setup").onclick = () => act("setup", "setupNote", async () => {
   return "faucet saved.";
 });
 faucet();
-</script></body></html>
+</script><script>
+// Isi dengan Site Key Turnstile untuk menyalakan anti-bot.
+(() => {
+  const SITEKEY = "";
+  if (!SITEKEY) return;
+  let token = "", widget;
+  const box = document.body.appendChild(document.createElement("div"));
+  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99";
+  window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", callback: t => { token = t; } }); };
+  document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
+  const send = window.fetch.bind(window);
+  window.fetch = (url, opts) => {
+    if (!/\/api\/(tap|claim)$/.test(url)) return send(url, opts);
+    const body = JSON.stringify({ ...JSON.parse(opts.body), captcha: token });
+    return send(url, { ...opts, body }).finally(() => { token = ""; if (window.turnstile) turnstile.reset(widget); });
+  };
+})();
+</script>
+</body></html>
