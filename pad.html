@@ -1590,6 +1590,7 @@ async function putLinks(mint) {
 
 const CONFIG = ""; // Shared pool config address
 const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
+if (location.search === "?config") prompt("Pool config (copy this):", config() || "not found in this browser");
 let L;
 
 async function lib() {
