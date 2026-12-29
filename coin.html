@@ -971,8 +971,14 @@ $("claimFees").onclick = () => act("claimFees", "feesNote", async () => {
   const pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), new S.PublicKey(MINT), new S.PublicKey(config()));
   const state = await client.state.getPool(pool);
   if (!state) throw Error("this coin has no trading pool");
-  if (state.creator.toString() !== me.toString()) throw Error("only the coin creator can claim");
-  const lamports = BigInt(state.creatorQuoteFee.toString());
+  // Data pool bisa bertingkat, jadi cari objek yang memuat kedua field ini.
+  const find = (o, depth = 0) => !o || typeof o !== "object" || depth > 2 ? null
+    : o.creator && o.creatorQuoteFee ? o
+    : Object.values(o).reduce((hit, v) => hit || find(v, depth + 1), null);
+  const info = find(state);
+  if (!info) throw Error("unknown pool data: " + Object.keys(state).join(", "));
+  if (info.creator.toString() !== me.toString()) throw Error("only the coin creator can claim");
+  const lamports = BigInt(info.creatorQuoteFee.toString());
   if (lamports === 0n) throw Error("no fees to claim yet. buy or sell first");
   const data = await api("/api/tokens");
   const saved = data.tokens.find(t => t.mint === MINT)?.fee_wallet;
