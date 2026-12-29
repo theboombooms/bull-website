@@ -767,6 +767,7 @@
       color: #4b5563;
     }
   </style>
+<script src="config.js"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -1432,7 +1433,7 @@
         turnTapBtn.disabled = true;
         note('sending 0.01 devnet SOL...');
         try {
-          var r = await fetch('https://bull-api.pooheyyt.workers.dev/api/tap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet: addr }) });
+          var r = await fetch((BULL.api + "/api/tap"), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet: addr }) });
           var j = await r.json();
           if (!j.ok) throw new Error(j.error || r.status);
           note('sent 0.01 devnet SOL. tx: ' + j.tx.slice(0, 12) + '...');
@@ -1448,7 +1449,7 @@
 const $ = id => document.getElementById(id);
 let wallet = null;
 const say = m => { $("launchNote").textContent = m; $("launchNote").style.color = ""; };
-const TOKENS_API = "https://bull-api.pooheyyt.workers.dev/api/tokens";
+const TOKENS_API = (BULL.api + "/api/tokens");
 
 async function connect(w, label) {
   const st = $("walletStatus");
@@ -1534,7 +1535,7 @@ function draw() {
   }
 }
 
-const API = "https://bull-api.pooheyyt.workers.dev";
+const API = BULL.api;
 let walletName = "your wallet";
 
 async function api(path, body) {
@@ -1587,7 +1588,7 @@ async function putLinks(mint) {
   return true;
 }
 
-const CONFIG = "8Vu4ZvqX3mpTFXvDcbhwbJBMMyZ8CLW6rtkYdx1x75Jg"; // Shared pool config address
+const CONFIG = BULL.poolConfig; // Shared pool config address
 const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
 if (location.search === "?config") prompt("Pool config (copy this):", config() || "not found in this browser");
 let L;
@@ -1598,7 +1599,7 @@ async function lib() {
   const S = await import("https://esm.sh/@solana/web3.js@1.98.0");
   const BN = (await import("https://esm.sh/bn.js@5.2.1")).default;
   const D = await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
-  const c = new S.Connection("https://api.devnet.solana.com", "confirmed");
+  const c = new S.Connection(BULL.rpc, "confirmed");
   return L = { S, BN, D, c, client: new D.DynamicBondingCurveClient(c, "confirmed") };
 }
 
@@ -1750,7 +1751,7 @@ async function loadStats() {
         for (const v of cells) row.insertCell().textContent = v;
         const link = document.createElement("a");
         if (d.tx) {
-          link.href = "https://solscan.io/tx/" + encodeURIComponent(d.tx) + "?cluster=devnet";
+          link.href = "https://solscan.io/tx/" + encodeURIComponent(d.tx) + BULL.cluster;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.className = "green-link";
