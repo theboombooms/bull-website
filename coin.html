@@ -794,6 +794,10 @@
 <input id="perClaim" class="form-input" inputmode="numeric" placeholder="coins per claim">
 <button id="setup" type="button" class="outline-btn" style="margin-top:8px">save faucet</button>
 <p id="setupNote" class="form-note"></p>
+<h3 class="step-heading">creator fees</h3>
+<p class="form-note">trading fees from the bonding curve. if a fee wallet is saved, the claimed SOL is forwarded to it.</p>
+<button id="claimFees" type="button" class="outline-btn">claim creator fees</button>
+<p id="feesNote" class="form-note"></p>
 </section></main>
 <script>
 const $ = id => document.getElementById(id);
@@ -960,6 +964,25 @@ $("fund").onclick = () => act("fund", "fundNote", async () => {
     new S.TransactionInstruction({ programId: ATA, data: Buffer.from([1]), keys: [key(owner, true, true), key(dest, true), key(to, false), key(mint, false), key(S.SystemProgram.programId, false), key(TOKEN, false)] }),
     new S.TransactionInstruction({ programId: TOKEN, data: Buffer.from(amount), keys: [key(source.pubkey, true), key(mint, false), key(dest, true), key(owner, false, true)] })));
   return "sent " + coins + " coins to the faucet.";
+});
+$("claimFees").onclick = () => act("claimFees", "feesNote", async () => {
+  if (!wallet?.publicKey) throw Error("connect the creator wallet first");
+  const { S, D, c, client } = await lib(), me = wallet.publicKey;
+  const pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), new S.PublicKey(MINT), new S.PublicKey(config()));
+  const state = await client.state.getPool(pool);
+  if (!state) throw Error("this coin has no trading pool");
+  if (state.creator.toString() !== me.toString()) throw Error("only the coin creator can claim");
+  const lamports = BigInt(state.creatorQuoteFee.toString());
+  if (lamports === 0n) throw Error("no fees to claim yet. buy or sell first");
+  const data = await api("/api/tokens");
+  const saved = data.tokens.find(t => t.mint === MINT)?.fee_wallet;
+  const to = saved && saved !== me.toString() ? new S.PublicKey(saved) : null;
+  if (to && lamports < 1000000n && (await c.getBalance(to)) === 0) throw Error("fees are still too small to send to an empty wallet (need 0.001 SOL)");
+  const max = new (await lib()).BN("18446744073709551615");
+  const tx = await client.creator.claimCreatorTradingFeeToReceiver({ creator: me, payer: me, pool, maxBaseAmount: max, maxQuoteAmount: max, receiver: me });
+  if (to) tx.add(S.SystemProgram.transfer({ fromPubkey: me, toPubkey: to, lamports }));
+  await send(tx);
+  return "claimed " + Number(lamports) / 1e9 + " SOL" + (to ? " and sent it to " + saved.slice(0, 4) + "..." + saved.slice(-4) : "") + ".";
 });
 $("setup").onclick = () => act("setup", "setupNote", async () => {
   if (!wallet?.publicKey) throw Error("connect the creator wallet first");
