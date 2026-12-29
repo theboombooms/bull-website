@@ -1588,7 +1588,7 @@ async function putLinks(mint) {
   return true;
 }
 
-const CONFIG = ""; // Shared pool config address
+const CONFIG = "8Vu4ZvqX3mpTFXvDcbhwbJBMMyZ8CLW6rtkYdx1x75Jg"; // Shared pool config address
 const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
 if (location.search === "?config") prompt("Pool config (copy this):", config() || "not found in this browser");
 let L;
