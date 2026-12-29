@@ -1124,7 +1124,7 @@
                 <th>TX</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody class="drops4">
               <tr>
                 <td>-</td>
                 <td colspan="3">no drops yet</td>
@@ -1192,7 +1192,7 @@
                 <th>TX</th>
               </tr>
             </thead>
-            <tbody></tbody>
+            <tbody class="drops5"></tbody>
           </table>
         </div>
       </section>
@@ -1252,7 +1252,7 @@
                 <th>TX</th>
               </tr>
             </thead>
-            <tbody></tbody>
+            <tbody class="drops4"></tbody>
           </table>
         </div>
       </section>
@@ -1741,6 +1741,24 @@ async function loadStats() {
     set("f24", s.claims24h); set("sLaunch", s.launches);
     for (const id of ["sClaims", "xClaims", "tClaims"]) set(id, s.claims);
     set("tLeft", s.balance === null ? "-" : Math.floor(s.balance / s.payout));
+    if (s.recent.length) for (const body of document.querySelectorAll(".drops4, .drops5")) {
+      body.textContent = "";
+      for (const d of s.recent) {
+        const row = body.insertRow();
+        const cells = [d.time ? new Date(d.time).toLocaleString() : "-", d.wallet.slice(0, 4) + "..." + d.wallet.slice(-4), d.amount + " SOL"];
+        if (body.classList.contains("drops5")) cells.splice(1, 0, "BULL");
+        for (const v of cells) row.insertCell().textContent = v;
+        const link = document.createElement("a");
+        if (d.tx) {
+          link.href = "https://solscan.io/tx/" + encodeURIComponent(d.tx) + "?cluster=devnet";
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.className = "green-link";
+          link.textContent = "view";
+        }
+        row.insertCell().append(link);
+      }
+    }
   } catch {}
 }
 
