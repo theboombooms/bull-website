@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL PAD coin</title>
+<style>
+    /* Base Reset & System Typography */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #f3f4f6;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile-First 9:16 Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Typography Helpers */
+    .font-serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* 1. Top Banner */
+    .top-banner {
+      background-color: #141816;
+      color: #f9fafb;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+
+    .top-banner-line1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .brand-sep {
+      color: #6b7280;
+    }
+
+    .brand-tagline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: #d1d5db;
+    }
+
+    .top-banner-line2 {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .red-sq {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      flex-shrink: 0;
+    }
+
+    /* 2. CA Box */
+    .ca-box {
+      background-color: #e6f7ea;
+      border-left: 4px solid #16a34a;
+      border-bottom: 2px solid #111827;
+      padding: 14px 16px;
+    }
+
+    .ca-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .ca-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .ca-address {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #111827;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .ca-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .copy-feedback {
+      display: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .copy-feedback.visible {
+      display: inline-block;
+    }
+
+    /* 3. Header & Navigation */
+    .site-header {
+      padding: 20px 16px 16px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      background-color: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .logo-box .canva-logo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .logo-box iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+    }
+
+    .logo-credit {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.2;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    .logo-credit a {
+      color: #15803d;
+      text-decoration: none;
+    }
+
+    .logo-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .site-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .site-subtitle {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.35;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 16px;
+    }
+
+    .nav-links a,
+    .green-link {
+      color: #15803d;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .green-link:hover {
+      text-decoration: underline;
+    }
+
+    .social-row {
+      margin-top: 12px;
+    }
+
+    .header-divider {
+      border: 0;
+      border-top: 1px solid #d1d5db;
+      margin: 16px 0 0 0;
+    }
+
+    /* 4. Cards */
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-top: 2px solid #111827;
+      padding: 16px;
+      margin: 16px;
+    }
+
+    .card-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+
+    /* Key-Value Table Rows */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kv-key {
+      color: #4b5563;
+      flex: 1;
+    }
+
+    .kv-val {
+      color: #111827;
+      text-align: right;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .text-red {
+      color: #dc2626;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-footer-link {
+      margin-top: 14px;
+    }
+
+    /* Numbered Lists */
+    .num-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    /* Form Styles */
+    .step-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .step-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder,
+    .search-input::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+    }
+
+    .form-file {
+      width: 100%;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    .form-note {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Trading Pair Buttons */
+    .pair-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pair-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .pair-btn.active {
+      background-color: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .pair-dot-sol {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #16a34a;
+      border-radius: 2px;
+    }
+
+    .pair-dot-usd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      background-color: #d97706;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 50%;
+    }
+
+    .custom-mint-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-mint-wrap.visible {
+      display: block;
+    }
+
+    .pair-preview {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    /* Wallet Buttons */
+    .wallet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .outline-btn {
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .outline-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .wallet-status {
+      display: none;
+      margin-top: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+    }
+
+    .wallet-status.visible {
+      display: block;
+    }
+
+    /* Launch & Tap Buttons */
+    .btn-launch {
+      background-color: #86c99a;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-tap {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .btn-tap:hover {
+      background-color: #15803d;
+    }
+
+    /* 2x2 Stats Grid Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 16px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+    }
+
+    .stat-cell {
+      padding: 12px;
+      border-right: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .stat-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat-cell:nth-child(n+3) {
+      border-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: #4b5563;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    /* 5. Green Section Banners */
+    .section-banner {
+      background-color: #dff4e4;
+      border-left: 4px solid #16a34a;
+      padding: 10px 14px;
+      margin: 20px 16px 12px 16px;
+    }
+
+    .section-banner h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .badge-dry {
+      display: inline-block;
+      border: 1px solid #9ca3af;
+      background-color: #f9fafb;
+      color: #4b5563;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      font-weight: 700;
+    }
+
+    .inline-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      color: #4b5563;
+      font-weight: 600;
+      padding: 6px 8px 6px 0;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 8px 8px 8px 0;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    /* Discover Filter Bar */
+    .discover-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 16px 12px 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-tab {
+      background: none;
+      border: 0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .filter-tab.active {
+      font-weight: 700;
+      color: #111827;
+      text-decoration: underline;
+    }
+
+    .filter-tab:not(.active) {
+      color: #15803d;
+      font-weight: 500;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Prose & Bullet List */
+    .prose-block {
+      margin: 0 16px;
+      font-size: 13.5px;
+      color: #1f2937;
+      line-height: 1.55;
+    }
+
+    .square-list {
+      list-style: none;
+      margin: 12px 16px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #111827;
+    }
+
+    .square-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .green-sq {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background-color: #16a34a;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin: 0 16px;
+    }
+
+    .faq-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+
+    .faq-q {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    /* 6. Footer */
+    .site-footer {
+      margin-top: 24px;
+      padding: 18px 16px 28px 16px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-tagline {
+      margin-top: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #4b5563;
+    }
+  </style></head><body>
+<main style="max-width:520px;margin:0 auto;padding:16px">
+<p><a class="green-link" href="pad.html">← BULL PAD</a> · solana devnet</p>
+<section class="card">
+<img id="img" alt="" width="128" height="128" hidden>
+<h2 class="card-title" id="title">loading…</h2>
+<p id="desc"></p><p id="links"></p>
+<p class="form-note font-mono" id="ca" style="word-break:break-all"></p>
+<p class="form-note" id="fee"></p>
+<button id="connectPhantomBtn" type="button" class="outline-btn">connect phantom</button>
+<button id="connectSolflareBtn" type="button" class="outline-btn">connect solflare</button>
+<p id="walletStatus" class="wallet-status"></p>
+<input id="buyAmt" class="form-input" inputmode="decimal" placeholder="SOL to spend">
+<button id="buy" type="button" class="outline-btn" style="margin:8px 0" disabled>buy</button>
+<input id="sellAmt" class="form-input" placeholder="coins, or all">
+<button id="sell" type="button" class="outline-btn" style="margin-top:8px" disabled>sell</button>
+<p id="launchNote" class="form-note"></p>
+</section></main>
+<script>
+const $ = id => document.getElementById(id);
+let wallet = null, walletName = "";
+const say = m => { $("launchNote").textContent = m; };
+async function connect(w, label) {
+  const st = $("walletStatus");
+  st.classList.add("visible");
+  if (!w) {
+    st.textContent = "Open this site in your " + label + " app browser.";
+    return;
+  }
+  try {
+    await w.connect();
+    wallet = w;
+    walletName = label;
+    const a = w.publicKey.toString();
+    st.textContent = "connected: " + label + " (" + a.slice(0, 4) + "..." + a.slice(-4) + ")";
+  } catch (e) {
+    st.textContent = "not connected: " + e.message;
+  }
+}
+
+$("connectPhantomBtn").onclick = () => connect(window.phantom?.solana, "Phantom");
+$("connectSolflareBtn").onclick = () => connect(window.solflare, "Solflare");
+
+const CONFIG = "8Vu4ZvqX3mpTFXvDcbhwbJBMMyZ8CLW6rtkYdx1x75Jg"; // Shared pool config address
+const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
+if (location.search === "?config") void 0;
+let L;
+
+async function lib() {
+  if (L) return L;
+  globalThis.Buffer = (await import("https://esm.sh/buffer@6.0.3")).Buffer;
+  const S = await import("https://esm.sh/@solana/web3.js@1.98.0");
+  const BN = (await import("https://esm.sh/bn.js@5.2.1")).default;
+  const D = await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
+  const c = new S.Connection("https://api.devnet.solana.com", "confirmed");
+  return L = { S, BN, D, c, client: new D.DynamicBondingCurveClient(c, "confirmed") };
+}
+
+async function send(tx, ...signers) {
+  const { c } = await lib(), bh = await c.getLatestBlockhash();
+  tx.feePayer = wallet.publicKey;
+  tx.recentBlockhash = bh.blockhash;
+  say("Approve in your wallet…");
+  const signed = await wallet.signTransaction(tx);
+  if (signers.length) signed.partialSign(...signers);
+  const sig = await c.sendRawTransaction(signed.serialize());
+  say("Waiting for confirmation…");
+  const r = await c.confirmTransaction({ signature: sig, ...bh });
+  if (r.value.err) throw Error("The transaction failed.");
+  return sig;
+}
+
+let trading = false;
+
+function units(text, dec) {
+  const m = String(text).trim().replace(",", ".").match(/^(\d*)(?:\.(\d*))?$/);
+  if (!m || !(m[1] || m[2])) return null;
+  return (m[1] || "0") + (m[2] || "").slice(0, dec).padEnd(dec, "0");
+}
+
+async function trade(mint, sell, text) {
+  if (!wallet) { alert("Connect a wallet first."); return; }
+  if (trading) return;
+  trading = true;
+  try {
+    const { S, BN, D, c, client } = await lib(), base = new S.PublicKey(mint), owner = wallet.publicKey;
+    if (!config()) throw Error("No pool config found.");
+    const cfgKey = new S.PublicKey(config()), pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), base, cfgKey);
+    const state = await client.state.getPool(pool);
+    if (!state) throw Error("This coin has no trading pool.");
+    const cfg = await client.state.getPoolConfig(cfgKey);
+    const all = sell && text.trim().toLowerCase() === "all";
+    const typed = all ? null : units(text, sell ? 6 : 9);
+    if (!all && (!typed || !Number(typed))) throw Error(sell ? "Type how many coins to sell, or all." : "Type how much SOL to spend, e.g. 0.05");
+    let amountIn = new BN(typed || 0);
+    if (sell) {
+      const held = await c.getParsedTokenAccountsByOwner(owner, { mint: base });
+      const have = held.value.reduce((n, a) => n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)), new BN(0));
+      if (have.isZero()) throw Error("You hold none of this coin.");
+      if (all) amountIn = have;
+      else if (amountIn.gt(have)) throw Error("You only hold " + Number(have.toString()) / 1e6 + " coins.");
+    }
+    const fees = await D.getSwapQuoteTransferFees(c, cfg, { baseMint: base });
+    const args = { swapBaseForQuote: sell, swapMode: D.SwapMode.ExactIn, amountIn };
+    const quote = client.pool.swapQuote2({ virtualPool: state, config: cfg, ...args, slippageBps: 500, hasReferral: false, eligibleForFirstSwapWithMinFee: false, currentPoint: new BN(Math.floor(Date.now() / 1000)), ...fees });
+    await send(await client.pool.swap2({ owner, payer: owner, pool, ...args, minimumAmountOut: quote.minimumAmountOut, referralTokenAccount: null }));
+    say(sell ? "Sold!" : "Bought!");
+    alert(sell ? "Sold!" : "Bought!");
+  } catch (e) {
+    say("Failed: " + e.message);
+    alert("Trade failed: " + e.message);
+  }
+  trading = false;
+}
+
+
+(async () => {
+  try {
+    const mint = new URLSearchParams(location.search).get("mint");
+    const data = await (await fetch("https://bull-api.pooheyyt.workers.dev/api/tokens", { cache: "no-store" })).json();
+    const t = data.ok && data.tokens.find(x => x.mint === mint);
+    if (!t) { $("title").textContent = data.ok ? "coin not found" : "could not load coin"; return; }
+    $("title").textContent = document.title = t.name + " ($" + t.symbol + ")";
+    $("desc").textContent = t.description;
+    $("ca").textContent = "token address: " + t.mint;
+    if (t.fee_wallet) $("fee").textContent = "fee wallet: " + t.fee_wallet;
+    if (t.image.startsWith("data:image/jpeg;")) { $("img").src = t.image; $("img").hidden = false; }
+    for (const k of ["website", "x", "telegram"]) if (t[k].startsWith("https://")) {
+      const a = Object.assign(document.createElement("a"), { href: t[k], textContent: k, target: "_blank", rel: "noopener noreferrer", className: "green-link" });
+      $("links").append(a, " ");
+    }
+    $("buy").disabled = $("sell").disabled = false;
+    $("buy").onclick = () => trade(t.mint, false, $("buyAmt").value);
+    $("sell").onclick = () => trade(t.mint, true, $("sellAmt").value);
+  } catch { $("title").textContent = "could not load coin"; }
+})();
+</script></body></html>

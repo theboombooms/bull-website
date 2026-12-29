@@ -818,7 +818,7 @@
         </div>
         <div>
           <h1 class="site-title">Bull Pad</h1>
-          <p class="site-subtitle">launch faucet-powered tokens and community-funded markets on Solana.</p>
+          <p class="site-subtitle">launch test tokens and claim small drops on Solana devnet.</p>
         </div>
       </div>
 
@@ -842,7 +842,7 @@
     <!-- 4. Cards -->
     <main>
       <!-- Launchpad Control Panel -->
-      <section class="card">
+      <section style="display:none" class="card">
         <h2 class="card-title">launchpad control panel</h2>
         <div class="kv-list">
           <div class="kv-row">
@@ -892,24 +892,24 @@
             <span class="kv-key">status</span>
             <span class="kv-val status-inline">
               <span class="red-sq" aria-hidden="true"></span>
-              <span>dry</span>
+              <span id="fStatus">dry</span>
             </span>
           </div>
           <div class="kv-row">
             <span class="kv-key">current payout</span>
-            <span class="kv-val text-green">$1 ≈ -</span>
+            <span id="fPay" class="kv-val text-green">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">faucet balance</span>
-            <span class="kv-val">-</span>
+            <span id="fBal" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">sol distributed</span>
-            <span class="kv-val">-</span>
+            <span id="fSol" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">claims, last 24h</span>
-            <span class="kv-val">-</span>
+            <span id="f24" class="kv-val">-</span>
           </div>
         </div>
         <div class="card-footer-link">
@@ -922,9 +922,9 @@
         <h2 class="card-title">how a faucet launch works</h2>
         <ol class="num-list">
           <li>name your project and set supply.</li>
-          <li>pick a quote asset that Raydium LaunchLab supports for BULL PAD (live list above).</li>
-          <li>set aside a faucet allocation and choose the drop size and cooldown.</li>
-          <li>real wallets claim small drops; the rest of the market forms around them.</li>
+          <li>the pair is SOL, on a Meteora bonding curve.</li>
+          <li>creator faucets are not available yet.</li>
+          <li>the BULL PAD tap sends 0.01 devnet SOL to test wallets.</li>
         </ol>
       </section>
 
@@ -972,7 +972,7 @@
             </div>
           </div>
 
-          <p class="form-note">supply is fixed by Raydium LaunchLab: 1,000,000,000 tokens, 6 decimals.</p>
+          <p class="form-note">supply: 1,000,000,000 tokens, 6 decimals.</p>
         </div>
 
         <div class="step-section">
@@ -982,11 +982,11 @@
               <span class="pair-dot-sol" aria-hidden="true"></span>
               <span>SOL</span>
             </button>
-            <button type="button" class="pair-btn" data-pair="USD1">
+            <button style="display:none" type="button" class="pair-btn" data-pair="USD1">
               <span class="pair-dot-usd" aria-hidden="true">1</span>
               <span>USD1</span>
             </button>
-            <button type="button" class="pair-btn" data-pair="CUSTOM">
+            <button style="display:none" style="display:none" type="button" class="pair-btn" data-pair="CUSTOM">
               <span>+ enter custom mint</span>
             </button>
           </div>
@@ -999,31 +999,31 @@
         </div>
 
         <div class="step-section">
-          <h3 class="step-heading">3 · LAUNCH SETTINGS (RAYDIUM DEFAULTS)</h3>
+          <h3 class="step-heading">3 · LAUNCH SETTINGS</h3>
           <div class="kv-list">
             <div class="kv-row">
               <span class="kv-key">curve</span>
-              <span class="kv-val">constant product</span>
+              <span class="kv-val">Meteora dynamic bonding curve</span>
             </div>
-            <div class="kv-row">
+            <div style="display:none" class="kv-row">
               <span class="kv-key">sold on curve</span>
               <span class="kv-val">793,100,000 (79.31%)</span>
             </div>
-            <div class="kv-row">
+            <div style="display:none" class="kv-row">
               <span class="kv-key">graduation target</span>
               <span class="kv-val">85 SOL</span>
             </div>
-            <div class="kv-row">
+            <div style="display:none" class="kv-row">
               <span class="kv-key">after graduation</span>
               <span class="kv-val">Raydium CPMM pool</span>
             </div>
-            <div class="kv-row">
+            <div style="display:none" class="kv-row">
               <span class="kv-key">platform fee</span>
               <span class="kv-val">-</span>
             </div>
             <div class="kv-row">
               <span class="kv-key">faucet</span>
-              <span class="kv-val">opt-in after launch, funded by you</span>
+              <span class="kv-val">creator faucet: not available yet</span>
             </div>
           </div>
         </div>
@@ -1057,19 +1057,19 @@
       <section class="stats-grid">
         <div class="stat-cell">
           <div class="stat-label">sol distributed in last 24 hours</div>
-          <div class="stat-value">-</div>
+          <div id="sSol24" class="stat-value">-</div>
         </div>
         <div class="stat-cell">
           <div class="stat-label">successful launches</div>
-          <div class="stat-value">0</div>
+          <div id="sLaunch" class="stat-value">0</div>
         </div>
         <div class="stat-cell">
           <div class="stat-label">total claims</div>
-          <div class="stat-value">-</div>
+          <div id="sClaims" class="stat-value">-</div>
         </div>
         <div class="stat-cell">
           <div class="stat-label">faucet balance</div>
-          <div class="stat-value">-</div>
+          <div id="sBal" class="stat-value">-</div>
         </div>
       </section>
 
@@ -1082,28 +1082,28 @@
       <section class="card">
         <h3 class="card-title">the original faucet</h3>
         <p style="font-size: 13px; color: #1f2937; margin-bottom: 12px;">
-          the first BULL PAD project: $1 of SOL to anyone entering the chain, funded by the community. launches on the pad build on the same mechanics.
+          a devnet test tap: 0.01 devnet SOL per claim.
         </p>
         <div class="kv-list">
           <div class="kv-row">
             <span class="kv-key">payout</span>
-            <span class="kv-val">$1 of SOL per drop</span>
+            <span class="kv-val">0.01 devnet SOL per claim</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">sol distributed</span>
-            <span class="kv-val">132.83 SOL</span>
+            <span id="xSol" class="kv-val">-</span>
           </div>
-          <div class="kv-row">
+          <div style="display:none" class="kv-row">
             <span class="kv-key">eth distributed</span>
             <span class="kv-val">7.3 ETH</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">claims distributed</span>
-            <span class="kv-val">14,827</span>
+            <span id="xClaims" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">status</span>
-            <span class="kv-val"><span class="badge-dry">DRY</span></span>
+            <span id="xStatus" class="kv-val"><span class="badge-dry">DRY</span></span>
           </div>
         </div>
         <div class="inline-links">
@@ -1207,23 +1207,23 @@
         <div class="kv-list">
           <div class="kv-row">
             <span class="kv-key">current payout</span>
-            <span class="kv-val text-green">$1 ≈ -</span>
+            <span id="tPay" class="kv-val text-green">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">faucet balance</span>
-            <span class="kv-val">-</span>
+            <span id="tBal" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">estimated claims remaining</span>
-            <span class="kv-val">-</span>
+            <span id="tLeft" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">claims distributed</span>
-            <span class="kv-val">-</span>
+            <span id="tClaims" class="kv-val">-</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">cooldown</span>
-            <span class="kv-val">one claim per IP every 24 hours</span>
+            <span class="kv-val">one claim per IP and per wallet per day</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">network</span>
@@ -1237,7 +1237,7 @@
         </div>
 
         <button id="turnTapBtn" type="button" class="btn-tap">turn the tap</button>
-        <p id="tapStatusNote" class="form-note">claims run on the original faucet page with its human check. status: the tap is dry.</p>
+        <p id="tapStatusNote" class="form-note">one claim per day. resets at 00:00 UTC.</p>
       </section>
 
       <section class="card">
@@ -1260,7 +1260,7 @@
       <section class="card">
         <h3 class="card-title">how the faucet works</h3>
         <p style="font-size: 13px; color: #1f2937; line-height: 1.5;">
-          paste a wallet, pass a small human check, receive $1 of SOL — converted at the live price. one drop per wallet and per connection every 24 hours. no connection, no approvals, no signatures.
+          paste a devnet wallet address and receive 0.01 devnet SOL. one claim per wallet and per connection per day.
         </p>
       </section>
 
@@ -1270,16 +1270,16 @@
       </div>
 
       <p class="prose-block">
-        BULL PAD Launchpad combines token launches with faucet mechanics. instead of a launch being a race between bots and insiders, part of every supply is set aside as a faucet: small, rate-limited drops to real wallets. the result is a more open, community-driven launch model, where anyone entering the chain can hold a piece of what's being built.
+        BULL PAD is a devnet test of token launches alongside a small SOL tap.
       </p>
 
       <ul class="square-list">
         <li><span class="green-sq" aria-hidden="true"></span>easier onboarding</li>
         <li><span class="green-sq" aria-hidden="true"></span>fairer distribution</li>
         <li><span class="green-sq" aria-hidden="true"></span>community-first participation</li>
-        <li><span class="green-sq" aria-hidden="true"></span>supports Raydium custom pairs</li>
-        <li><span class="green-sq" aria-hidden="true"></span>flexible Solana launch infrastructure</li>
-        <li><span class="green-sq" aria-hidden="true"></span>faucet utility from day one</li>
+        <li><span class="green-sq" aria-hidden="true"></span>SOL pair on Meteora</li>
+        <li><span class="green-sq" aria-hidden="true"></span>public page for each listed coin</li>
+        <li><span class="green-sq" aria-hidden="true"></span>devnet SOL tap</li>
       </ul>
 
       <!-- rules -->
@@ -1288,10 +1288,10 @@
       </div>
 
       <ol class="num-list" style="margin: 0 16px;">
-        <li>every launch reserves a faucet allocation, distributed by claim.</li>
-        <li>claims are rate-limited per wallet and per connection.</li>
-        <li>claimant wallets must show real past activity.</li>
-        <li>creator allocations can be vested or locked at launch.</li>
+        <li>launches are for testing only.</li>
+        <li>claims are limited per wallet and per connection.</li>
+        <li>devnet tokens and SOL have no real value.</li>
+        <li>you sign every launch and trade in your own wallet.</li>
       </ol>
 
       <!-- faq -->
@@ -1307,7 +1307,7 @@
 
         <article class="faq-item">
           <h3 class="faq-q">can i pair against something other than SOL?</h3>
-          <p class="faq-a">yes — choose from the supported quote assets shown in the launch form. available pairs come from the live Raydium LaunchLab configuration.</p>
+          <p class="faq-a">not yet. only the SOL pair is supported.</p>
         </article>
 
         <article class="faq-item">
@@ -1317,17 +1317,17 @@
 
         <article class="faq-item">
           <h3 class="faq-q">does my coin get its own page?</h3>
-          <p class="faq-a">yes — confirmed launches get a public coin page with token details, launch information, community links, and faucet status. if you leave the website blank, your BULL PAD coin page becomes the public website automatically.</p>
+          <p class="faq-a">yes. every coin listed in Explore has its own page with details, links, and buy/sell.</p>
         </article>
 
         <article class="faq-item">
           <h3 class="faq-q">how do i turn on my coin's faucet?</h3>
-          <p class="faq-a">after launching, open your coin page with the creator wallet, configure the faucet, and fund its distribution wallet with your tokens. until setup is complete, the page says the creator has not configured this faucet yet.</p>
+          <p class="faq-a">creator faucets are not available yet.</p>
         </article>
 
         <article class="faq-item">
           <h3 class="faq-q">is the original SOL faucet still available?</h3>
-          <p class="faq-a">yes — open the faucet page to claim $1 of SOL at the live SOL price, subject to wallet eligibility, human verification, and the 24-hour wallet and connection cooldowns. drops are available while the faucet has enough funds.</p>
+          <p class="faq-a">the tap on this page sends 0.01 devnet SOL while the faucet wallet has funds.</p>
         </article>
 
         <article class="faq-item">
@@ -1478,9 +1478,8 @@ function draw() {
   const list = rows.filter(t => (t.name + " " + t.symbol + " sol").toLowerCase().includes(q));
   body.replaceChildren(...list.map(t => {
     const tr = document.createElement("tr"), link = document.createElement("a");
-    link.href = "https://solscan.io/token/" + encodeURIComponent(t.mint) + "?cluster=devnet";
-    link.target = "_blank";
-    link.textContent = "view";
+    link.href = "coin.html?mint=" + encodeURIComponent(t.mint);
+    link.textContent = "coin page";
     const view = document.createElement("span");
     view.append(link);
     [["buy", "SOL to spend", false], ["sell", "coins, or all", true]].forEach(([label, hint, sell]) => {
@@ -1729,7 +1728,24 @@ $("launchPadBtn").onclick = async () => {
   $("launchPadBtn").disabled = false;
 };
 
+async function loadStats() {
+  try {
+    const s = await (await fetch(API + "/api/stats", { cache: "no-store" })).json();
+    if (!s.ok) return;
+    const set = (id, v) => { if ($(id)) $(id).textContent = v; };
+    const bal = s.balance === null ? "-" : s.balance.toFixed(3) + " SOL";
+    for (const id of ["fPay", "tPay"]) set(id, s.payout + " devnet SOL");
+    for (const id of ["fBal", "sBal", "tBal"]) set(id, bal);
+    for (const id of ["fStatus", "xStatus"]) set(id, s.balance === null ? "-" : s.balance > s.payout ? "ready" : "dry");
+    set("fSol", s.sol + " SOL"); set("xSol", s.sol + " SOL"); set("sSol24", s.sol24h + " SOL");
+    set("f24", s.claims24h); set("sLaunch", s.launches);
+    for (const id of ["sClaims", "xClaims", "tClaims"]) set(id, s.claims);
+    set("tLeft", s.balance === null ? "-" : Math.floor(s.balance / s.payout));
+  } catch {}
+}
+
 load();
+loadStats();
 </script>
 </body>
 </html>
