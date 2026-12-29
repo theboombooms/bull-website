@@ -1,4 +1,4 @@
-// Semua pengaturan web ada di sini. Jangan pernah menaruh secret di file ini.
+// All site settings live here. Never put a secret in this file.
 window.BULL = {
   api: "https://bull-api.pooheyyt.workers.dev",
   rpc: "https://api.devnet.solana.com",
