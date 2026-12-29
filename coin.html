@@ -779,6 +779,18 @@
 <input id="sellAmt" class="form-input" placeholder="coins, or all">
 <button id="sell" type="button" class="outline-btn" style="margin-top:8px" disabled>sell</button>
 <p id="launchNote" class="form-note"></p>
+</section>
+<section class="card">
+<h2 class="card-title">coin faucet</h2>
+<p id="fInfo">loading…</p>
+<input id="claimTo" class="form-input font-mono" placeholder="your devnet wallet address">
+<button id="claim" type="button" class="outline-btn" style="margin-top:8px">claim</button>
+<p id="claimNote" class="form-note"></p>
+<h3 class="step-heading">creator setup</h3>
+<p class="form-note">1. send your coins to this address: <span id="fAddr" class="font-mono" style="word-break:break-all">-</span><br>2. connect the creator wallet above, set coins per claim (0 turns it off), and save. coins sent to the faucet cannot be taken back.</p>
+<input id="perClaim" class="form-input" inputmode="numeric" placeholder="coins per claim">
+<button id="setup" type="button" class="outline-btn" style="margin-top:8px">save faucet</button>
+<p id="setupNote" class="form-note"></p>
 </section></main>
 <script>
 const $ = id => document.getElementById(id);
@@ -898,4 +910,39 @@ async function trade(mint, sell, text) {
     $("sell").onclick = () => trade(t.mint, true, $("sellAmt").value);
   } catch { $("title").textContent = "could not load coin"; }
 })();
+
+const API = "https://bull-api.pooheyyt.workers.dev", MINT = new URLSearchParams(location.search).get("mint");
+async function api(path, body) {
+  const r = await fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw Error(j.error || "Server error " + r.status);
+  return j;
+}
+async function faucet() {
+  try {
+    const f = await api("/api/faucet?mint=" + encodeURIComponent(MINT));
+    $("fAddr").textContent = f.address;
+    $("fInfo").textContent = f.amount ? f.amount + " coins per claim, once a day. left in faucet: " + f.balance : "the creator has not set up this faucet yet.";
+  } catch (e) { $("fInfo").textContent = e.message; }
+}
+async function act(button, note, work) {
+  $(button).disabled = true;
+  $(note).textContent = "working…";
+  try { $(note).textContent = await work(); await faucet(); }
+  catch (e) { $(note).textContent = "failed: " + e.message; }
+  $(button).disabled = false;
+}
+$("claim").onclick = () => act("claim", "claimNote", async () => {
+  const j = await api("/api/claim", { mint: MINT, wallet: $("claimTo").value.trim() });
+  return "sent. tx: " + j.tx.slice(0, 12) + "…";
+});
+$("setup").onclick = () => act("setup", "setupNote", async () => {
+  if (!wallet?.publicKey) throw Error("connect the creator wallet first");
+  const text = $("perClaim").value.trim(), amount = Number(text), creator = wallet.publicKey.toString(), time = Date.now();
+  if (!text || !Number.isInteger(amount)) throw Error("type a whole number");
+  const { signature } = await wallet.signMessage(new TextEncoder().encode(`BULL coin faucet\nToken: ${MINT}\nAmount: ${amount}\nTime: ${time}`), "utf8");
+  await api("/api/faucet-setup", { mint: MINT, amount, creator, time, signature: btoa(String.fromCharCode(...signature)) });
+  return "faucet saved.";
+});
+faucet();
 </script></body></html>
