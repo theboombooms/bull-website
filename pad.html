@@ -1765,5 +1765,23 @@ async function loadStats() {
 load();
 loadStats();
 </script>
+<script>
+// Isi dengan Site Key Turnstile untuk menyalakan anti-bot.
+(() => {
+  const SITEKEY = "";
+  if (!SITEKEY) return;
+  let token = "", widget;
+  const box = document.body.appendChild(document.createElement("div"));
+  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99";
+  window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", callback: t => { token = t; } }); };
+  document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
+  const send = window.fetch.bind(window);
+  window.fetch = (url, opts) => {
+    if (!/\/api\/(tap|claim)$/.test(url)) return send(url, opts);
+    const body = JSON.stringify({ ...JSON.parse(opts.body), captcha: token });
+    return send(url, { ...opts, body }).finally(() => { token = ""; if (window.turnstile) turnstile.reset(widget); });
+  };
+})();
+</script>
 </body>
 </html>
