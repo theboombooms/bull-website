@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL PAD coin</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL PAD coin (devnet beta)</title>
 <style>
     /* Base Reset & System Typography */
     *, *::before, *::after {
@@ -763,9 +763,26 @@
       color: #4b5563;
     }
   </style><script src="config.js"></script>
+<style>
+@media all {
+  .site-title { animation: rise .6s ease-out both; }
+  .site-subtitle { animation: rise .6s .12s ease-out both; }
+  .card { transition: opacity .5s ease-out, transform .5s ease-out; }
+  .card.wait { opacity: 0; transform: translateY(18px); }
+  .outline-btn, .copy-btn, .pair-btn { transition: transform .15s, box-shadow .15s; }
+  .outline-btn:hover, .copy-btn:hover, .pair-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .outline-btn:active, .copy-btn:active, .pair-btn:active { transform: scale(.96); box-shadow: none; }
+  .green-link { transition: opacity .15s; }
+  .green-link:hover { opacity: .7; }
+  tbody tr { animation: rise .4s ease-out both; }
+  .outline-btn:disabled { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pulse { 50% { opacity: .55; } }
+}
+</style>
 </head><body>
 <main style="max-width:520px;margin:0 auto;padding:16px">
-<p><a class="green-link" href="pad.html">← BULL PAD</a> · solana devnet</p>
+<p><a class="green-link" href="pad.html">← BULL PAD</a> · beta on Solana devnet · <a class="green-link" href="https://x.com/BullPadProject" target="_blank" rel="noopener noreferrer">𝕏 @BullPadProject</a> · <a class="green-link" href="https://t.me/bullpadprojects" target="_blank" rel="noopener noreferrer">telegram @bullpadprojects</a></p>
 <section class="card">
 <img id="img" alt="" width="128" height="128" hidden>
 <h2 class="card-title" id="title">loading…</h2>
@@ -972,7 +989,7 @@ $("claimFees").onclick = () => act("claimFees", "feesNote", async () => {
   const pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), new S.PublicKey(MINT), new S.PublicKey(config()));
   const state = await client.state.getPool(pool);
   if (!state) throw Error("this coin has no trading pool");
-  // Data pool bisa bertingkat, jadi cari objek yang memuat kedua field ini.
+  // Pool data may be nested, so find the object that holds both fields.
   const find = (o, depth = 0) => !o || typeof o !== "object" || depth > 2 ? null
     : o.creator && o.creatorQuoteFee ? o
     : Object.values(o).reduce((hit, v) => hit || find(v, depth + 1), null);
@@ -1001,7 +1018,7 @@ $("setup").onclick = () => act("setup", "setupNote", async () => {
 });
 faucet();
 </script><script>
-// Isi dengan Site Key Turnstile untuk menyalakan anti-bot.
+// Add your Turnstile site key here to turn on the bot check.
 (() => {
   const SITEKEY = "";
   if (!SITEKEY) return;
@@ -1016,6 +1033,72 @@ faucet();
     const body = JSON.stringify({ ...JSON.parse(opts.body), captcha: token });
     return send(url, { ...opts, body }).finally(() => { token = ""; if (window.turnstile) turnstile.reset(widget); });
   };
+})();
+</script>
+<script>
+// Cards fade in as they scroll into view.
+if ("IntersectionObserver" in window) {
+  const seen = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); }
+  }));
+  document.querySelectorAll(".card").forEach(card => { card.classList.add("wait"); seen.observe(card); });
+}
+</script>
+<script>
+// Lightweight effects: transform and opacity only, elements removed after use.
+(() => {
+  const nativeAlert = window.alert.bind(window);
+  const make = css => {
+    const el = document.body.appendChild(document.createElement("div"));
+    el.style.cssText = "position:fixed;pointer-events:none;z-index:9999;" + css;
+    return el;
+  };
+  const play = (el, frames, ms) => { el.animate(frames, { duration: ms, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" }).onfinish = () => el.remove(); };
+  const burst = icons => {
+    for (let i = 0; i < 22; i++) {
+      const el = make("left:50%;top:55%;font-size:" + (14 + Math.random() * 16) + "px");
+      el.textContent = icons[i % icons.length];
+      const x = (Math.random() - .5) * innerWidth * .9, y = -(80 + Math.random() * innerHeight * .4);
+      play(el, [{ transform: "translate(0,0) scale(.4)", opacity: 1 },
+        { transform: `translate(${x}px,${y}px) rotate(${x}deg) scale(1.2)`, opacity: 1, offset: .55 },
+        { transform: `translate(${x * 1.15}px,${y + 220}px) rotate(${x * 2}deg)`, opacity: 0 }], 1100 + Math.random() * 500);
+    }
+  };
+  const toast = (text, good) => {
+    const el = make("left:50%;top:18px;max-width:86vw;padding:12px 18px;border-radius:999px;font-weight:700;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);background:" + (good ? "#15803d" : "#b91c1c"));
+    el.textContent = text;
+    play(el, [{ transform: "translate(-50%,-30px) scale(.8)", opacity: 0 }, { transform: "translate(-50%,0) scale(1.05)", opacity: 1, offset: .08 },
+      { transform: "translate(-50%,0)", opacity: 1, offset: .9 }, { transform: "translate(-50%,-20px)", opacity: 0 }], good ? 3000 : 6000);
+  };
+  const shake = el => el.animate([{ transform: "translateX(0)" }, { transform: "translateX(-7px)" }, { transform: "translateX(7px)" }, { transform: "translateX(0)" }], { duration: 250, iterations: 2 });
+
+  window.alert = message => {
+    const text = String(message);
+    if (/^(bought|sold)!/i.test(text)) { toast(text, true); burst(/^sold/i.test(text) ? ["\u{1F4B0}", "\u2728"] : ["\u{1F402}", "\u{1F680}", "\u2728"]); }
+    else if (/^trade failed/i.test(text)) toast(text, false);
+    else nativeAlert(message);
+  };
+
+  // Status lines: celebrate success, shake on failure.
+  new MutationObserver(list => {
+    const done = new Set();
+    for (const m of list) {
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!el || done.has(el) || el === document.body) continue;
+      done.add(el);
+      const text = el.textContent.trim();
+      if (text.length > 160) continue;
+      if (/^(sent[ .]|claimed |token launched and listed|fee wallet saved|faucet saved|saved\. )/i.test(text)) burst(["\u{1F402}", "\u{1FA99}", "\u2728"]);
+      else if (/^(failed:|launch failed|token launched, but)/i.test(text)) shake(el);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+
+  // Ripple on every button press.
+  addEventListener("pointerdown", e => {
+    if (!e.target.closest("button")) return;
+    const el = make(`left:${e.clientX - 20}px;top:${e.clientY - 20}px;width:40px;height:40px;border-radius:50%;border:2px solid #16a34a`);
+    play(el, [{ transform: "scale(.2)", opacity: .9 }, { transform: "scale(2.2)", opacity: 0 }], 450);
+  });
 })();
 </script>
 </body></html>
