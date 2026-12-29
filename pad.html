@@ -1043,6 +1043,14 @@
           <button id="launchPadBtn" type="button" class="btn-launch">launch the pad</button>
           <p id="launchNote" class="form-note">needs a name, ticker, logo, pair and connected wallet.</p>
         </div>
+
+        <div class="step-section">
+          <h3 class="step-heading">fee wallet (optional, creator only)</h3>
+          <input id="feeMint" type="text" class="form-input font-mono" placeholder="token address" />
+          <input id="feeWallet" type="text" class="form-input font-mono" placeholder="fee wallet address" style="margin-top:8px" />
+          <button id="feeBtn" type="button" class="outline-btn" style="margin-top:8px">save fee wallet</button>
+          <p id="feeNote" class="form-note"></p>
+        </div>
       </section>
 
       <!-- 2x2 Stats Grid Card -->
@@ -1452,6 +1460,7 @@ async function connect(w, label) {
   try {
     await w.connect();
     wallet = w;
+    walletName = label;
     const a = w.publicKey.toString();
     st.textContent = "connected: " + label + " (" + a.slice(0, 4) + "..." + a.slice(-4) + ")";
   } catch (e) {
@@ -1497,6 +1506,13 @@ function draw() {
         view.append(" · ", l);
       }
     });
+    const fee = document.createElement("button");
+    fee.type = "button";
+    fee.className = "copy-btn";
+    fee.textContent = "set fee wallet";
+    fee.onclick = () => pickFee(t.mint);
+    view.append(" · ", fee);
+    if (t.fee_wallet) view.append(" fee: " + t.fee_wallet.slice(0, 4) + "..." + t.fee_wallet.slice(-4));
     [t.name + " ($" + t.symbol + ")", "-", t.mint.slice(0, 4) + "..." + t.mint.slice(-4), t.created_at ? new Date(t.created_at).toLocaleDateString() : "-", "-", view].forEach((v, i) => {
       const td = document.createElement("td");
       td.append(v);
@@ -1519,6 +1535,42 @@ function draw() {
   }
 }
 
+const API = "https://bull-api.pooheyyt.workers.dev";
+let walletName = "your wallet";
+
+async function api(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw Error(j.error || "Server error " + r.status);
+  return j;
+}
+
+function pickFee(mint) {
+  $("feeMint").value = mint;
+  $("feeMint").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function putFeeWallet() {
+  const note = m => { $("feeNote").textContent = m; };
+  const mint = $("feeMint").value.trim(), to = $("feeWallet").value.trim();
+  if (!wallet?.publicKey) return note("Connect the creator wallet first.");
+  if (!mint || !to) return note("Enter the token address and the fee wallet.");
+  $("feeBtn").disabled = true;
+  try {
+    const creator = wallet.publicKey.toString(), time = Date.now();
+    note("Sign the message in " + walletName + "…");
+    const { signature } = await wallet.signMessage(new TextEncoder().encode(`BULL fee wallet\nToken: ${mint}\nWallet: ${to}\nTime: ${time}`), "utf8");
+    note("Saving…");
+    await api("/api/fee-wallet", { mint, wallet: to, creator, time, signature: btoa(String.fromCharCode(...signature)) });
+    note("Fee wallet saved.");
+    await load();
+  } catch (e) {
+    note("Failed: " + e.message);
+  }
+  $("feeBtn").disabled = false;
+}
+$("feeBtn").onclick = putFeeWallet;
+
 async function putLinks(mint) {
   const v = id => $(id).value.trim(), user = (id, host) => {
     const u = v(id).replace(/^(https?:\/\/)?(www\.)?((x|twitter)\.com|t\.me)\//i, "").replace(/^@/, "").replace(/\/$/, "");
@@ -1531,9 +1583,8 @@ async function putLinks(mint) {
   const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode([site, x, telegram].join("\n"))))));
   say("Sign once more for the social links…");
   const { signature } = await wallet.signMessage(new TextEncoder().encode(`BULL token links\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`), "utf8");
-  const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint, website: site, x, telegram, creator, time, signature: btoa(String.fromCharCode(...signature)) }) });
-  const j = await r.json();
-  if (!j.ok) throw Error(j.error || r.status);
+  say("Saving links…");
+  await api("/api/links", { mint, website: site, x, telegram, creator, time, signature: btoa(String.fromCharCode(...signature)) });
   return true;
 }
 
@@ -1623,13 +1674,9 @@ async function load() {
 $("discoverSearch").oninput = draw;
 
 async function save(mint) {
-  try {
-    const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint }) });
-    if (r.ok) load();
-    return r.ok;
-  } catch {
-    return false;
-  }
+  say("Saving to Explore…");
+  await api("/api/token", { mint });
+  return true;
 }
 
 async function putProfile(mint, file, description) {
@@ -1640,12 +1687,12 @@ async function putProfile(mint, file, description) {
   const image = c.toDataURL("image/jpeg", .8);
   const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(description + image)))));
   const text = `BULL token profile\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`;
-  say("Sign the message in Phantom…");
+  say("Sign the message in " + walletName + "…");
   const { signature } = await w.signMessage(new TextEncoder().encode(text), "utf8");
-  const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint, description, image, creator, time, signature: btoa(String.fromCharCode(...signature)) }) });
-  const j = await r.json();
-  say(j.ok ? "Saved. Check Explore." : "Failed: " + (j.error || r.status));
-  return j.ok;
+  say("Saving picture…");
+  await api("/api/profile", { mint, description, image, creator, time, signature: btoa(String.fromCharCode(...signature)) });
+  say("Saved. Check Explore.");
+  return true;
 }
 
 $("launchPadBtn").onclick = async () => {
@@ -1661,8 +1708,10 @@ $("launchPadBtn").onclick = async () => {
     const { S, client } = await lib(), mintKey = S.Keypair.generate(), m = mintKey.publicKey, me = wallet.publicKey;
     await send(await client.creator.createPool({ baseMint: m, config: new S.PublicKey(config()), name, symbol: sym, uri: location.origin, payer: me, poolCreator: me }), mintKey);
     if (!CONFIG) prompt("Pool created. Copy this config address and send it to your developer:", config());
-    const saved = await save(m.toBase58(), name, sym);
-    say(saved ? "Token launched and listed!" : "Token launched, but saving to Explore failed.");
+    $("feeMint").value = m.toBase58();
+    let saved = false;
+    try { saved = await save(m.toBase58()); say("Token launched and listed!"); }
+    catch (e) { say("Token launched, but saving to Explore failed: " + e.message); }
     const file = $("tokenLogo").files[0];
     if (saved && file) {
       try { if (await putProfile(m.toBase58(), file, $("tokenDesc").value.trim().slice(0, 200))) say("Token launched with its picture!"); }
