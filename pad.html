@@ -879,7 +879,7 @@
           </div>
           <div class="kv-row">
             <span class="kv-key">network</span>
-            <span class="kv-val">solana mainnet</span>
+            <span class="kv-val">solana devnet</span>
           </div>
         </div>
       </section>
@@ -1219,7 +1219,7 @@
           </div>
           <div class="kv-row">
             <span class="kv-key">network</span>
-            <span class="kv-val">solana mainnet</span>
+            <span class="kv-val">solana devnet</span>
           </div>
         </div>
 
@@ -1294,7 +1294,7 @@
       <div class="faq-list">
         <article class="faq-item">
           <h3 class="faq-q">is the launchpad live?</h3>
-          <p class="faq-a">yes — BULL PAD is live on Solana mainnet. real token launches, public coin pages, and creator faucet setup are available now. launches are signed by your wallet and listed after onchain confirmation.</p>
+          <p class="faq-a">BULL PAD is in testing on Solana devnet. tokens and SOL here are for testing only and have no real value. launches are signed by your wallet.</p>
         </article>
 
         <article class="faq-item">
@@ -1348,7 +1348,7 @@
     (function () {
       var CA_TEXT = 'BDPCC3ktbmfKY3Q2rWK3gSUw7NwqXQCbh7Mf33nanbRW';
 
-      // Copy CA Button
+      // Copy CA button
       var copyBtn = document.getElementById('copyCaBtn');
       var copyFeedback = document.getElementById('copyFeedback');
       var copyTimer = null;
@@ -1372,7 +1372,7 @@
         }, 1800);
       });
 
-      // Trading Pair Selector & Live Ticker Preview
+      // Trading pair selector and live ticker preview
       var tickerInput = document.getElementById('tokenTicker');
       var pairTickerPreview = document.getElementById('pairTickerPreview');
       var pairQuotePreview = document.getElementById('pairQuotePreview');
@@ -1412,7 +1412,7 @@
         }
       });
 
-      // Turn the Tap Feedback
+      // Turn the tap feedback
       var turnTapBtn = document.getElementById('turnTapBtn');
       var tapWalletInput = document.getElementById('tapWalletInput');
       var tapStatusNote = document.getElementById('tapStatusNote');
@@ -1437,174 +1437,248 @@
 <script>window.solanaWeb3||document.write('<script src="https://unpkg.com/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
 <script>window.solanaWeb3||document.write('<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.0/lib/index.iife.min.js"><\/script>')</script>
 <script>
-const $=id=>document.getElementById(id);
-let wallet=null;
-const say=m=>{$("launchNote").textContent=m;$("launchNote").style.color=""};
-const KEY="sb_publishable_WH1SJ15rk6kLJ4EkI7haWQ_lpBAA5bF",DB="https://jmptsaetskzedjamitfd.supabase.co/rest/v1/bull_tokens";
-async function connect(w,label){
-  const st=$("walletStatus");st.classList.add("visible");
-  if(!w){st.textContent="Open this site in your "+label+" app browser.";return}
-  try{await w.connect();wallet=w;const a=w.publicKey.toString();st.textContent="connected: "+label+" ("+a.slice(0,4)+"..."+a.slice(-4)+")"}
-  catch(e){st.textContent="not connected: "+e.message}
+const $ = id => document.getElementById(id);
+let wallet = null;
+const say = m => { $("launchNote").textContent = m; $("launchNote").style.color = ""; };
+const TOKENS_API = "https://bull-api.pooheyyt.workers.dev/api/tokens";
+
+async function connect(w, label) {
+  const st = $("walletStatus");
+  st.classList.add("visible");
+  if (!w) {
+    st.textContent = "Open this site in your " + label + " app browser.";
+    return;
+  }
+  try {
+    await w.connect();
+    wallet = w;
+    const a = w.publicKey.toString();
+    st.textContent = "connected: " + label + " (" + a.slice(0, 4) + "..." + a.slice(-4) + ")";
+  } catch (e) {
+    st.textContent = "not connected: " + e.message;
+  }
 }
-$("connectPhantomBtn").onclick=()=>connect(window.phantom?.solana,"Phantom");
-$("connectSolflareBtn").onclick=()=>connect(window.solflare,"Solflare");
-let rows=[];
-function draw(){
-  const q=$("discoverSearch").value.trim().toLowerCase(),body=$("discoverTableBody");
-  const list=rows.filter(t=>(t.name+" "+t.symbol+" sol").toLowerCase().includes(q));
-  body.replaceChildren(...list.map(t=>{
-    const tr=document.createElement("tr"),link=document.createElement("a");
-    link.href="https://solscan.io/token/"+encodeURIComponent(t.mint)+"?cluster=devnet";link.target="_blank";link.textContent="view";
-    const view=document.createElement("span");view.append(link);
-    [["buy","SOL to spend",false],["sell","coins, or all",true]].forEach(([label,hint,sell])=>{
-      const box=document.createElement("div"),inp=document.createElement("input"),k=document.createElement("button");
-      inp.type="text";inp.inputMode=sell?"text":"decimal";inp.placeholder=hint;inp.style.cssText="width:120px;margin-right:4px";
-      k.type="button";k.className="copy-btn";k.textContent=label;k.onclick=()=>trade(t.mint,sell,inp.value);
-      box.append(inp,k);view.append(box);
+
+$("connectPhantomBtn").onclick = () => connect(window.phantom?.solana, "Phantom");
+$("connectSolflareBtn").onclick = () => connect(window.solflare, "Solflare");
+
+let rows = [];
+
+function draw() {
+  const q = $("discoverSearch").value.trim().toLowerCase(), body = $("discoverTableBody");
+  const list = rows.filter(t => (t.name + " " + t.symbol + " sol").toLowerCase().includes(q));
+  body.replaceChildren(...list.map(t => {
+    const tr = document.createElement("tr"), link = document.createElement("a");
+    link.href = "https://solscan.io/token/" + encodeURIComponent(t.mint) + "?cluster=devnet";
+    link.target = "_blank";
+    link.textContent = "view";
+    const view = document.createElement("span");
+    view.append(link);
+    [["buy", "SOL to spend", false], ["sell", "coins, or all", true]].forEach(([label, hint, sell]) => {
+      const box = document.createElement("div"), inp = document.createElement("input"), k = document.createElement("button");
+      inp.type = "text";
+      inp.inputMode = sell ? "text" : "decimal";
+      inp.placeholder = hint;
+      inp.style.cssText = "width:120px;margin-right:4px";
+      k.type = "button";
+      k.className = "copy-btn";
+      k.textContent = label;
+      k.onclick = () => trade(t.mint, sell, inp.value);
+      box.append(inp, k);
+      view.append(box);
     });
-    [["website","web"],["x","X"],["telegram","TG"]].forEach(([k,label])=>{if(t[k]?.startsWith("https://")){const l=document.createElement("a");l.href=t[k];l.target="_blank";l.rel="noopener noreferrer";l.textContent=label;view.append(" · ",l)}});
-    [t.name+" ($"+t.symbol+")","-",t.mint.slice(0,4)+"..."+t.mint.slice(-4),new Date(t.created_at).toLocaleDateString(),"-",view].forEach((v,i)=>{
-      const td=document.createElement("td");td.append(v);
-      if(i===0&&t.image?.startsWith("data:image/jpeg;")){const im=new Image();im.src=t.image;im.alt="";im.width=im.height=24;td.prepend(im," ")}
-      if(i===0&&t.description) td.title=t.description;
+    [["website", "web"], ["x", "X"], ["telegram", "TG"]].forEach(([k, label]) => {
+      if (t[k]?.startsWith("https://")) {
+        const l = document.createElement("a");
+        l.href = t[k];
+        l.target = "_blank";
+        l.rel = "noopener noreferrer";
+        l.textContent = label;
+        view.append(" · ", l);
+      }
+    });
+    [t.name + " ($" + t.symbol + ")", "-", t.mint.slice(0, 4) + "..." + t.mint.slice(-4), t.created_at ? new Date(t.created_at).toLocaleDateString() : "-", "-", view].forEach((v, i) => {
+      const td = document.createElement("td");
+      td.append(v);
+      if (i === 0 && t.image?.startsWith("data:image/jpeg;")) {
+        const im = new Image();
+        im.src = t.image;
+        im.alt = "";
+        im.width = im.height = 24;
+        td.prepend(im, " ");
+      }
+      if (i === 0 && t.description) td.title = t.description;
       tr.append(td);
     });
     return tr;
   }));
-  if(!list.length){const tr=body.insertRow(),td=tr.insertCell();td.colSpan=6;td.textContent="no launches found."}
+  if (!list.length) {
+    const tr = body.insertRow(), td = tr.insertCell();
+    td.colSpan = 6;
+    td.textContent = "no launches found.";
+  }
 }
-async function putLinks(mint){
-  const v=id=>$(id).value.trim(),user=(id,host)=>{const u=v(id).replace(/^(https?:\/\/)?(www\.)?((x|twitter)\.com|t\.me)\//i,"").replace(/^@/,"").replace(/\/$/,"");return u?host+u:""};
-  const web=v("tokenWebsite"),website=web?"https://"+web.replace(/^(https?:\/\/)?/i,""):"";
-  const x=user("tokenX","https://x.com/"),telegram=user("tokenTelegram","https://t.me/");
-  if(!(web&&web!=="https://")&&!x&&!telegram) return false;
-  const site=web==="https://"?"":website,creator=wallet.publicKey.toString(),time=Date.now();
-  const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode([site,x,telegram].join("\n"))))));
+
+async function putLinks(mint) {
+  const v = id => $(id).value.trim(), user = (id, host) => {
+    const u = v(id).replace(/^(https?:\/\/)?(www\.)?((x|twitter)\.com|t\.me)\//i, "").replace(/^@/, "").replace(/\/$/, "");
+    return u ? host + u : "";
+  };
+  const web = v("tokenWebsite"), website = web ? "https://" + web.replace(/^(https?:\/\/)?/i, "") : "";
+  const x = user("tokenX", "https://x.com/"), telegram = user("tokenTelegram", "https://t.me/");
+  if (!(web && web !== "https://") && !x && !telegram) return false;
+  const site = web === "https://" ? "" : website, creator = wallet.publicKey.toString(), time = Date.now();
+  const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode([site, x, telegram].join("\n"))))));
   say("Sign once more for the social links…");
-  const {signature}=await wallet.signMessage(new TextEncoder().encode(`BULL token links\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`),"utf8");
-  const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/links",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint,website:site,x,telegram,creator,time,signature:btoa(String.fromCharCode(...signature))})});
-  const j=await r.json();
-  if(!j.ok) throw Error(j.error||r.status);
+  const { signature } = await wallet.signMessage(new TextEncoder().encode(`BULL token links\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`), "utf8");
+  const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/links", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint, website: site, x, telegram, creator, time, signature: btoa(String.fromCharCode(...signature)) }) });
+  const j = await r.json();
+  if (!j.ok) throw Error(j.error || r.status);
   return true;
 }
-const CONFIG=""; // shared pool config address
-const config=()=>{try{return CONFIG||localStorage.getItem("cfg2SOL")}catch{return CONFIG}};
+
+const CONFIG = ""; // Shared pool config address
+const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
 let L;
-async function lib(){
-  if(L) return L;
-  globalThis.Buffer=(await import("https://esm.sh/buffer@6.0.3")).Buffer;
-  const S=await import("https://esm.sh/@solana/web3.js@1.98.0");
-  const BN=(await import("https://esm.sh/bn.js@5.2.1")).default;
-  const D=await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
-  const c=new S.Connection("https://api.devnet.solana.com","confirmed");
-  return L={S,BN,D,c,client:new D.DynamicBondingCurveClient(c,"confirmed")};
+
+async function lib() {
+  if (L) return L;
+  globalThis.Buffer = (await import("https://esm.sh/buffer@6.0.3")).Buffer;
+  const S = await import("https://esm.sh/@solana/web3.js@1.98.0");
+  const BN = (await import("https://esm.sh/bn.js@5.2.1")).default;
+  const D = await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
+  const c = new S.Connection("https://api.devnet.solana.com", "confirmed");
+  return L = { S, BN, D, c, client: new D.DynamicBondingCurveClient(c, "confirmed") };
 }
-async function send(tx,...signers){
-  const {c}=await lib(),bh=await c.getLatestBlockhash();
-  tx.feePayer=wallet.publicKey;tx.recentBlockhash=bh.blockhash;
+
+async function send(tx, ...signers) {
+  const { c } = await lib(), bh = await c.getLatestBlockhash();
+  tx.feePayer = wallet.publicKey;
+  tx.recentBlockhash = bh.blockhash;
   say("Approve in your wallet…");
-  const signed=await wallet.signTransaction(tx);
-  if(signers.length) signed.partialSign(...signers);
-  const sig=await c.sendRawTransaction(signed.serialize());
+  const signed = await wallet.signTransaction(tx);
+  if (signers.length) signed.partialSign(...signers);
+  const sig = await c.sendRawTransaction(signed.serialize());
   say("Waiting for confirmation…");
-  const r=await c.confirmTransaction({signature:sig,...bh});
-  if(r.value.err) throw Error("The transaction failed.");
+  const r = await c.confirmTransaction({ signature: sig, ...bh });
+  if (r.value.err) throw Error("The transaction failed.");
   return sig;
 }
-let trading=false;
-function units(text,dec){
-  const m=String(text).trim().replace(",",".").match(/^(\d*)(?:\.(\d*))?$/);
-  if(!m||!(m[1]||m[2])) return null;
-  return (m[1]||"0")+(m[2]||"").slice(0,dec).padEnd(dec,"0");
+
+let trading = false;
+
+function units(text, dec) {
+  const m = String(text).trim().replace(",", ".").match(/^(\d*)(?:\.(\d*))?$/);
+  if (!m || !(m[1] || m[2])) return null;
+  return (m[1] || "0") + (m[2] || "").slice(0, dec).padEnd(dec, "0");
 }
-async function trade(mint,sell,text){
-  if(!wallet){alert("Connect a wallet first.");return}
-  if(trading) return;
-  trading=true;
-  try{
-    const {S,BN,D,c,client}=await lib(),base=new S.PublicKey(mint),owner=wallet.publicKey;
-    if(!config()) throw Error("No pool config found.");
-    const cfgKey=new S.PublicKey(config()),pool=D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"),base,cfgKey);
-    const state=await client.state.getPool(pool);
-    if(!state) throw Error("This coin has no trading pool.");
-    const cfg=await client.state.getPoolConfig(cfgKey);
-    const all=sell&&text.trim().toLowerCase()==="all";
-    const typed=all?null:units(text,sell?6:9);
-    if(!all&&(!typed||!Number(typed))) throw Error(sell?"Type how many coins to sell, or all.":"Type how much SOL to spend, e.g. 0.05");
-    let amountIn=new BN(typed||0);
-    if(sell){
-      const held=await c.getParsedTokenAccountsByOwner(owner,{mint:base});
-      const have=held.value.reduce((n,a)=>n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)),new BN(0));
-      if(have.isZero()) throw Error("You hold none of this coin.");
-      if(all) amountIn=have;
-      else if(amountIn.gt(have)) throw Error("You only hold "+Number(have.toString())/1e6+" coins.");
+
+async function trade(mint, sell, text) {
+  if (!wallet) { alert("Connect a wallet first."); return; }
+  if (trading) return;
+  trading = true;
+  try {
+    const { S, BN, D, c, client } = await lib(), base = new S.PublicKey(mint), owner = wallet.publicKey;
+    if (!config()) throw Error("No pool config found.");
+    const cfgKey = new S.PublicKey(config()), pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), base, cfgKey);
+    const state = await client.state.getPool(pool);
+    if (!state) throw Error("This coin has no trading pool.");
+    const cfg = await client.state.getPoolConfig(cfgKey);
+    const all = sell && text.trim().toLowerCase() === "all";
+    const typed = all ? null : units(text, sell ? 6 : 9);
+    if (!all && (!typed || !Number(typed))) throw Error(sell ? "Type how many coins to sell, or all." : "Type how much SOL to spend, e.g. 0.05");
+    let amountIn = new BN(typed || 0);
+    if (sell) {
+      const held = await c.getParsedTokenAccountsByOwner(owner, { mint: base });
+      const have = held.value.reduce((n, a) => n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)), new BN(0));
+      if (have.isZero()) throw Error("You hold none of this coin.");
+      if (all) amountIn = have;
+      else if (amountIn.gt(have)) throw Error("You only hold " + Number(have.toString()) / 1e6 + " coins.");
     }
-    const fees=await D.getSwapQuoteTransferFees(c,cfg,{baseMint:base});
-    const args={swapBaseForQuote:sell,swapMode:D.SwapMode.ExactIn,amountIn};
-    const quote=client.pool.swapQuote2({virtualPool:state,config:cfg,...args,slippageBps:500,hasReferral:false,eligibleForFirstSwapWithMinFee:false,currentPoint:new BN(Math.floor(Date.now()/1000)),...fees});
-    await send(await client.pool.swap2({owner,payer:owner,pool,...args,minimumAmountOut:quote.minimumAmountOut,referralTokenAccount:null}));
-    say(sell?"Sold!":"Bought!");alert(sell?"Sold!":"Bought!");
-  }catch(e){say("Failed: "+e.message);alert("Trade failed: "+e.message)}
-  trading=false;
+    const fees = await D.getSwapQuoteTransferFees(c, cfg, { baseMint: base });
+    const args = { swapBaseForQuote: sell, swapMode: D.SwapMode.ExactIn, amountIn };
+    const quote = client.pool.swapQuote2({ virtualPool: state, config: cfg, ...args, slippageBps: 500, hasReferral: false, eligibleForFirstSwapWithMinFee: false, currentPoint: new BN(Math.floor(Date.now() / 1000)), ...fees });
+    await send(await client.pool.swap2({ owner, payer: owner, pool, ...args, minimumAmountOut: quote.minimumAmountOut, referralTokenAccount: null }));
+    say(sell ? "Sold!" : "Bought!");
+    alert(sell ? "Sold!" : "Bought!");
+  } catch (e) {
+    say("Failed: " + e.message);
+    alert("Trade failed: " + e.message);
+  }
+  trading = false;
 }
-async function load(){
-  try{
-    const r=await fetch(DB+"?select=*&order=created_at.desc&limit=30",{headers:{apikey:KEY}});
-    if(!r.ok) throw 0;
-    rows=await r.json();draw();
-  }catch{$("discoverTableBody").textContent="could not load launches."}
+
+async function load() {
+  try {
+    const r = await fetch(TOKENS_API, { cache: "no-store" });
+    const data = await r.json();
+    if (!r.ok || !data.ok || !Array.isArray(data.tokens)) throw new Error(data.error || r.status);
+    rows = data.tokens.slice(0, 30);
+    draw();
+  } catch (e) {
+    $("discoverTableBody").textContent = "could not load launches: " + e.message;
+  }
 }
-$("discoverSearch").oninput=draw;
-async function save(mint){
-  try{
-    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint})});
-    if(r.ok) load();
+
+$("discoverSearch").oninput = draw;
+
+async function save(mint) {
+  try {
+    const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/token", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint }) });
+    if (r.ok) load();
     return r.ok;
-  }catch{return false}
+  } catch {
+    return false;
+  }
 }
-async function putProfile(mint,file,description){
-  const w=wallet,creator=w.publicKey.toString(),time=Date.now();
-    const bmp=await createImageBitmap(file),c=document.createElement("canvas"),side=Math.min(bmp.width,bmp.height);
-    c.width=c.height=128;
-    c.getContext("2d").drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,128,128);
-    const image=c.toDataURL("image/jpeg",.8);
-    const hash=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(description+image)))));
-    const text=`BULL token profile\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`;
-    say("Sign the message in Phantom…");
-    const {signature}=await w.signMessage(new TextEncoder().encode(text),"utf8");
-    const r=await fetch("https://bull-api.pooheyyt.workers.dev/api/profile",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mint,description,image,creator,time,signature:btoa(String.fromCharCode(...signature))})});
-    const j=await r.json();
-    say(j.ok?"Saved. Check Explore.":"Failed: "+(j.error||r.status));
-    return j.ok;
+
+async function putProfile(mint, file, description) {
+  const w = wallet, creator = w.publicKey.toString(), time = Date.now();
+  const bmp = await createImageBitmap(file), c = document.createElement("canvas"), side = Math.min(bmp.width, bmp.height);
+  c.width = c.height = 128;
+  c.getContext("2d").drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 128, 128);
+  const image = c.toDataURL("image/jpeg", .8);
+  const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(description + image)))));
+  const text = `BULL token profile\nToken: ${mint}\nContent: ${hash}\nTime: ${time}`;
+  say("Sign the message in Phantom…");
+  const { signature } = await w.signMessage(new TextEncoder().encode(text), "utf8");
+  const r = await fetch("https://bull-api.pooheyyt.workers.dev/api/profile", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint, description, image, creator, time, signature: btoa(String.fromCharCode(...signature)) }) });
+  const j = await r.json();
+  say(j.ok ? "Saved. Check Explore." : "Failed: " + (j.error || r.status));
+  return j.ok;
 }
-$("launchPadBtn").onclick=async()=>{
-  const w=wallet;
-  if(!w?.publicKey){say("Connect a wallet first.");return}
-  if(document.querySelector(".pair-btn.active").dataset.pair!=="SOL"){say("Only the SOL pair is supported for now.");return}
-  const enc=new TextEncoder(),name=$("tokenName").value.trim(),sym=$("tokenTicker").value.trim();
-  if(!name||!sym||enc.encode(name).length>32||enc.encode(sym).length>10){say("Enter a name and a short ticker.");return}
-  if(!window.solanaWeb3){say("The Solana library could not load. Check your internet or VPN, then refresh.");return}
-  $("launchPadBtn").disabled=true;
-  try{
-    if(!config()) throw Error("No pool config yet. Create one SOL pool on trade.html first.");
-    const {S,client}=await lib(),mintKey=S.Keypair.generate(),m=mintKey.publicKey,me=wallet.publicKey;
-    await send(await client.creator.createPool({baseMint:m,config:new S.PublicKey(config()),name,symbol:sym,uri:location.origin,payer:me,poolCreator:me}),mintKey);
-    if(!CONFIG) prompt("Pool created. Copy this config address and send it to your developer:",config());
-    const saved=await save(m.toBase58(),name,sym);say(saved?"Token launched and listed!":"Token launched, but saving to Explore failed.");
-    const file=$("tokenLogo").files[0];
-    if(saved&&file){
-      try{if(await putProfile(m.toBase58(),file,$("tokenDesc").value.trim().slice(0,200))) say("Token launched with its picture!")}
-      catch(e){say("Token launched and listed, but the picture was not saved: "+e.message)}
+
+$("launchPadBtn").onclick = async () => {
+  const w = wallet;
+  if (!w?.publicKey) { say("Connect a wallet first."); return; }
+  if (document.querySelector(".pair-btn.active").dataset.pair !== "SOL") { say("Only the SOL pair is supported for now."); return; }
+  const enc = new TextEncoder(), name = $("tokenName").value.trim(), sym = $("tokenTicker").value.trim();
+  if (!name || !sym || enc.encode(name).length > 32 || enc.encode(sym).length > 10) { say("Enter a name and a short ticker."); return; }
+  if (!window.solanaWeb3) { say("The Solana library could not load. Check your internet or VPN, then refresh."); return; }
+  $("launchPadBtn").disabled = true;
+  try {
+    if (!config()) throw Error("No pool config yet. Create one SOL pool on trade.html first.");
+    const { S, client } = await lib(), mintKey = S.Keypair.generate(), m = mintKey.publicKey, me = wallet.publicKey;
+    await send(await client.creator.createPool({ baseMint: m, config: new S.PublicKey(config()), name, symbol: sym, uri: location.origin, payer: me, poolCreator: me }), mintKey);
+    if (!CONFIG) prompt("Pool created. Copy this config address and send it to your developer:", config());
+    const saved = await save(m.toBase58(), name, sym);
+    say(saved ? "Token launched and listed!" : "Token launched, but saving to Explore failed.");
+    const file = $("tokenLogo").files[0];
+    if (saved && file) {
+      try { if (await putProfile(m.toBase58(), file, $("tokenDesc").value.trim().slice(0, 200))) say("Token launched with its picture!"); }
+      catch (e) { say("Token launched and listed, but the picture was not saved: " + e.message); }
     }
-    if(saved){
-      try{if(await putLinks(m.toBase58())) say("Token launched with its links!")}
-      catch(e){say("Token launched, but links were not saved: "+e.message)}
+    if (saved) {
+      try { if (await putLinks(m.toBase58())) say("Token launched with its links!"); }
+      catch (e) { say("Token launched, but links were not saved: " + e.message); }
       load();
     }
-  }catch(e){say("Failed: "+e.message)}
-  $("launchPadBtn").disabled=false;
+  } catch (e) {
+    say("Failed: " + e.message);
+  }
+  $("launchPadBtn").disabled = false;
 };
+
 load();
 </script>
 </body>
