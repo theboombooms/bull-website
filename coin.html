@@ -792,9 +792,11 @@
 <button id="connectPhantomBtn" type="button" class="outline-btn">connect phantom</button>
 <button id="connectSolflareBtn" type="button" class="outline-btn">connect solflare</button>
 <p id="walletStatus" class="wallet-status"></p>
-<input id="buyAmt" class="form-input" inputmode="decimal" placeholder="SOL to spend">
+<p class="form-note">buy with (SOL)</p>
+<input id="buyAmt" class="form-input" inputmode="decimal" placeholder="0.05" title="SOL to spend" data-fill="0.05" enterkeyhint="done">
 <button id="buy" type="button" class="outline-btn" style="margin:8px 0" disabled>buy</button>
-<input id="sellAmt" class="form-input" placeholder="coins, or all">
+<p class="form-note">sell (number of coins, or all)</p>
+<input id="sellAmt" class="form-input" placeholder="all" title="coins to sell, or all" data-fill="all" enterkeyhint="done">
 <button id="sell" type="button" class="outline-btn" style="margin-top:8px" disabled>sell</button>
 <p id="launchNote" class="form-note"></p>
 </section>
@@ -806,10 +808,10 @@
 <p id="claimNote" class="form-note"></p>
 <h3 class="step-heading">creator setup</h3>
 <p class="form-note">1. send your coins to this address: <span id="fAddr" class="font-mono" style="word-break:break-all">-</span><br>2. connect the creator wallet above, set coins per claim (0 turns it off), and save. coins sent to the faucet cannot be taken back.</p>
-<input id="fundAmt" class="form-input" inputmode="numeric" placeholder="coins to send to the faucet">
+<input id="fundAmt" class="form-input" inputmode="numeric" placeholder="1000 (coins to send)">
 <button id="fund" type="button" class="outline-btn" style="margin:8px 0">send coins to faucet</button>
 <p id="fundNote" class="form-note"></p>
-<input id="perClaim" class="form-input" inputmode="numeric" placeholder="coins per claim">
+<input id="perClaim" class="form-input" inputmode="numeric" placeholder="10 (coins per claim)">
 <button id="setup" type="button" class="outline-btn" style="margin-top:8px">save faucet</button>
 <p id="setupNote" class="form-note"></p>
 <h3 class="step-heading">creator fees</h3>
@@ -1100,5 +1102,14 @@ if ("IntersectionObserver" in window) {
     play(el, [{ transform: "scale(.2)", opacity: .9 }, { transform: "scale(2.2)", opacity: 0 }], 450);
   });
 })();
+</script>
+<script>
+// Buy and sell only: Enter on an empty box fills in the example. It does not send anything.
+addEventListener("keydown", e => {
+  const box = e.target;
+  if (e.key !== "Enter" || !box.dataset || !box.dataset.fill || box.value.trim()) return;
+  e.preventDefault();
+  box.value = box.dataset.fill;
+});
 </script>
 </body></html>
