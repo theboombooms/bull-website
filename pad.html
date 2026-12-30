@@ -786,6 +786,31 @@
 }
 </style>
 <link rel="icon" type="image/png" href="logo.png">
+<style>
+:root[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] :is(html,body), html[data-theme="dark"] { background-color:#0b0f0d; color:#e5e7eb; }
+[data-theme="dark"] :is(.app-shell,.card,.stats-grid) { background-color:#141a17; border-color:#2f3a34; }
+[data-theme="dark"] .card { border-top-color:#22c55e; }
+[data-theme="dark"] :is(.ca-box,.section-banner) { background-color:#12301d; border-color:#22c55e; }
+[data-theme="dark"] :is(.site-title,.card-title,.kv-val,.step-heading,.stat-value,.faq-q,.ca-label,.ca-address,.square-list,.section-banner h2,.data-table td,.data-table th,.filter-tab.active) { color:#f3f4f6; }
+[data-theme="dark"] :is(.site-subtitle,.kv-key,.num-list,.form-label,.form-note,.form-file,.pair-preview,.stat-label,.prose-block,.faq-a,.footer-tagline) { color:#b6c2bb; }
+[data-theme="dark"] :is(.green-link,.text-green,.wallet-status,.copy-feedback,.filter-tab:not(.active)) { color:#4ade80; }
+[data-theme="dark"] .text-red { color:#f87171; }
+[data-theme="dark"] :is(input,textarea,select,.copy-btn,.outline-btn,.pair-btn,.badge-dry) { background-color:#1c2420; border-color:#4b5a51; color:#f3f4f6; }
+[data-theme="dark"] :is(.copy-btn,.outline-btn):hover { background-color:#27332c; }
+[data-theme="dark"] .pair-btn.active { background-color:#22c55e; border-color:#22c55e; color:#06210f; }
+[data-theme="dark"] :is(.card-title,.step-section,.stat-cell,.faq-item,.header-divider,.site-footer,.data-table th) { border-color:#2f3a34; }
+#themeBtn { position:fixed; left:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:99; padding:8px 14px; border-radius:999px; border:1px solid #111827; background:#fff; color:#111827; font:600 13px sans-serif; cursor:pointer; }
+[data-theme="dark"] #themeBtn { background:#1c2420; color:#f3f4f6; border-color:#22c55e; }
+</style>
+<script>
+// Apply the saved theme before the page is drawn.
+(() => {
+  let theme;
+  try { theme = localStorage.getItem("theme"); } catch {}
+  document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+})();
+</script>
 </head>
 <body>
   <div class="app-shell">
@@ -1925,6 +1950,19 @@ addEventListener("keydown", e => {
     code = null; captcha = ""; turnstile.reset(widget);
     $("spLogin").textContent = "1. sign in with GitHub";
   };
+})();
+</script>
+<button id="themeBtn" type="button"></button>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("themeBtn");
+  const label = () => { btn.textContent = root.dataset.theme === "dark" ? "\u2600\uFE0F Light" : "\u{1F319} Dark"; };
+  btn.onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
+  };
+  label();
 })();
 </script>
 </body>
