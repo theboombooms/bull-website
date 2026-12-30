@@ -1523,9 +1523,11 @@ $("connectSolflareBtn").onclick = () => connect(window.solflare, "Solflare");
 
 let rows = [];
 
+let filter = "all", newestFirst = true;
 function draw() {
   const q = $("discoverSearch").value.trim().toLowerCase(), body = $("discoverTableBody");
-  const list = rows.filter(t => (t.name + " " + t.symbol + " sol").toLowerCase().includes(q));
+  const list = rows.filter(t => (t.name + " " + t.symbol + " sol " + t.mint).toLowerCase().includes(q) && (filter === "all" || t.has_faucet));
+  if (!newestFirst) list.sort((a, b) => a.name.localeCompare(b.name));
   body.replaceChildren(...list.map(t => {
     const tr = document.createElement("tr"), link = document.createElement("a");
     link.href = "coin.html?mint=" + encodeURIComponent(t.mint);
@@ -1725,6 +1727,14 @@ async function load() {
 }
 
 $("discoverSearch").oninput = draw;
+for (const tab of document.querySelectorAll(".filter-tab[data-filter]")) tab.onclick = () => {
+  filter = tab.dataset.filter;
+  document.querySelectorAll(".filter-tab[data-filter]").forEach(x => x.classList.toggle("active", x === tab));
+  draw();
+};
+const sortBtn = Object.assign(document.createElement("button"), { type: "button", className: "copy-btn", textContent: "sort: newest" });
+sortBtn.onclick = () => { newestFirst = !newestFirst; sortBtn.textContent = "sort: " + (newestFirst ? "newest" : "name"); draw(); };
+$("discoverSearch").insertAdjacentElement("afterend", sortBtn);
 
 async function save(mint) {
   say("Saving to Explore…");
@@ -1824,8 +1834,11 @@ loadStats();
   const SITEKEY = window.BULL.turnstileSiteKey || "";
   if (!SITEKEY) return;
   let token = "", widget;
-  const box = document.body.appendChild(document.createElement("div"));
-  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99";
+  const box = document.createElement("div");
+  const anchor = document.getElementById("tapWalletInput") || document.getElementById("claim");
+  if (!anchor) return;
+  anchor.insertAdjacentElement("afterend", box);
+  box.style.cssText = "margin-top:8px";
   window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", appearance: "interaction-only", callback: t => { token = t; } }); };
   document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
   const send = window.fetch.bind(window);

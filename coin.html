@@ -814,6 +814,9 @@
 <p id="desc"></p><p id="links"></p>
 <p class="form-note font-mono" id="ca" style="word-break:break-all"></p>
 <p class="form-note" id="fee"></p>
+<p class="form-note" id="curveText">curve progress: loading…</p>
+<div style="height:12px;border-radius:99px;background:rgba(128,128,128,.3);overflow:hidden;margin-bottom:10px"><div id="curveBar" style="height:100%;width:0;background:#16a34a;transition:width 1s ease-out"></div></div>
+<p><a class="copy-btn" id="shareX" target="_blank" rel="noopener noreferrer">share on 𝕏</a> <a class="copy-btn" id="shareTg" target="_blank" rel="noopener noreferrer">share on telegram</a></p>
 <button id="connectPhantomBtn" type="button" class="outline-btn">connect phantom</button>
 <button id="connectSolflareBtn" type="button" class="outline-btn">connect solflare</button>
 <p id="walletStatus" class="wallet-status"></p>
@@ -942,6 +945,21 @@ async function trade(mint, sell, text) {
 }
 
 
+// How much SOL the curve holds compared with what it needs to graduate.
+async function progress() {
+  try {
+    const { S, D, client } = await lib(), key = new S.PublicKey(config());
+    const pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), new S.PublicKey(new URLSearchParams(location.search).get("mint")), key);
+    const find = (o, name, depth = 0) => !o || typeof o !== "object" || depth > 2 ? null
+      : o[name] ?? Object.values(o).reduce((hit, v) => hit ?? find(v, name, depth + 1), null);
+    const have = find(await client.state.getPool(pool), "quoteReserve");
+    const need = find(await client.state.getPoolConfig(key), "migrationQuoteThreshold");
+    const sol = Number(have.toString()) / 1e9, goal = Number(need.toString()) / 1e9;
+    const percent = Math.min(100, sol / goal * 100);
+    $("curveBar").style.width = percent + "%";
+    $("curveText").textContent = "curve progress: " + percent.toFixed(1) + "% (" + sol.toFixed(3) + " / " + goal.toFixed(2) + " SOL)";
+  } catch { $("curveText").textContent = "curve progress: unavailable"; }
+}
 (async () => {
   try {
     const mint = new URLSearchParams(location.search).get("mint");
@@ -957,6 +975,11 @@ async function trade(mint, sell, text) {
       const a = Object.assign(document.createElement("a"), { href: t[k], textContent: k, target: "_blank", rel: "noopener noreferrer", className: "green-link" });
       $("links").append(a, " ");
     }
+    const page = location.origin + location.pathname + "?mint=" + t.mint;
+    const words = t.name + " ($" + t.symbol + ") on BULL PAD, devnet beta";
+    $("shareX").href = "https://twitter.com/intent/tweet?" + new URLSearchParams({ text: words, url: page });
+    $("shareTg").href = "https://t.me/share/url?" + new URLSearchParams({ url: page, text: words });
+    progress();
     $("buy").disabled = $("sell").disabled = false;
     $("buy").onclick = () => trade(t.mint, false, $("buyAmt").value);
     $("sell").onclick = () => trade(t.mint, true, $("sellAmt").value);
@@ -1050,8 +1073,11 @@ faucet();
   const SITEKEY = window.BULL.turnstileSiteKey || "";
   if (!SITEKEY) return;
   let token = "", widget;
-  const box = document.body.appendChild(document.createElement("div"));
-  box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99";
+  const box = document.createElement("div");
+  const anchor = document.getElementById("tapWalletInput") || document.getElementById("claim");
+  if (!anchor) return;
+  anchor.insertAdjacentElement("afterend", box);
+  box.style.cssText = "margin-top:8px";
   window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", appearance: "interaction-only", callback: t => { token = t; } }); };
   document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
   const send = window.fetch.bind(window);
