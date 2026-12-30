@@ -1802,7 +1802,7 @@ loadStats();
   let token = "", widget;
   const box = document.body.appendChild(document.createElement("div"));
   box.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:99";
-  window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", callback: t => { token = t; } }); };
+  window.onTurnstile = () => { widget = turnstile.render(box, { sitekey: SITEKEY, size: "compact", appearance: "interaction-only", callback: t => { token = t; } }); };
   document.head.appendChild(document.createElement("script")).src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile";
   const send = window.fetch.bind(window);
   window.fetch = (url, opts) => {
