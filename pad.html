@@ -857,6 +857,8 @@
         </div>
         <div>
           <h1 class="site-title">Bull Pad</h1>
+          <p class="site-subtitle"><strong>from community, to community</strong></p>
+          <p><a class="copy-btn" href="dashboard.html">my dashboard</a></p>
           <p class="site-subtitle">launch test tokens and claim small drops on Solana devnet.</p>
           <p class="form-note"><strong>BETA.</strong> devnet only: test tokens have no value. set your wallet to devnet before connecting.</p>
         </div>
@@ -964,7 +966,7 @@
           <li>name your project and set supply.</li>
           <li>the pair is SOL, on a Meteora bonding curve.</li>
           <li>the creator sends coins to the faucet and sets the amount on the coin page.</li>
-          <li>the BULL PAD tap sends 0.01 devnet SOL to test wallets.</li>
+          <li>the BULL PAD tap sends 0.1 devnet SOL to test wallets.</li>
         </ol>
       </section>
 
@@ -1115,7 +1117,7 @@
 
       <!-- 5. Green Section Banners -->
       <section class="card" id="special">
-        <h3 class="card-title">special faucet · 0.05 devnet SOL</h3>
+        <h3 class="card-title">special faucet · 0.2 devnet SOL</h3>
         <p class="form-note">needs a GitHub account at least 30 days old and a Cloudflare human check. once a day.</p>
         <input id="spWallet" type="text" class="form-input font-mono" placeholder="your devnet wallet address" />
         <button id="spLogin" type="button" class="outline-btn" style="margin-top:8px">1. sign in with GitHub</button>
@@ -1132,12 +1134,12 @@
       <section class="card">
         <h3 class="card-title">BULL PAD tap</h3>
         <p style="font-size: 13px; color: #1f2937; margin-bottom: 12px;">
-          a devnet test tap: 0.01 devnet SOL per claim.
+          a devnet test tap: 0.1 devnet SOL per claim.
         </p>
         <div class="kv-list">
           <div class="kv-row">
             <span class="kv-key">payout</span>
-            <span class="kv-val">0.01 devnet SOL per claim</span>
+            <span class="kv-val">0.1 devnet SOL per claim</span>
           </div>
           <div class="kv-row">
             <span class="kv-key">sol distributed</span>
@@ -1310,7 +1312,7 @@
       <section class="card">
         <h3 class="card-title">how the faucet works</h3>
         <p style="font-size: 13px; color: #1f2937; line-height: 1.5;">
-          paste a devnet wallet address and receive 0.01 devnet SOL. one claim per wallet and per connection per day.
+          paste a devnet wallet address and receive 0.1 devnet SOL. one claim per wallet and per connection per day.
         </p>
       </section>
 
@@ -1377,7 +1379,7 @@
 
         <article class="faq-item">
           <h3 class="faq-q">is the original SOL faucet still available?</h3>
-          <p class="faq-a">the tap on this page sends 0.01 devnet SOL while the faucet wallet has funds.</p>
+          <p class="faq-a">the tap on this page sends 0.1 devnet SOL while the faucet wallet has funds.</p>
         </article>
 
         <article class="faq-item">
@@ -1480,12 +1482,12 @@
         var addr = tapWalletInput.value.trim();
         if (!addr) { note('enter a solana wallet address first.', '#dc2626'); return; }
         turnTapBtn.disabled = true;
-        note('sending 0.01 devnet SOL...');
+        note('sending 0.1 devnet SOL...');
         try {
           var r = await fetch((BULL.api + "/api/tap"), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet: addr }) });
           var j = await r.json();
           if (!j.ok) throw new Error(j.error || r.status);
-          note('sent 0.01 devnet SOL. tx: ' + j.tx.slice(0, 12) + '...');
+          note('sent 0.1 devnet SOL. tx: ' + j.tx.slice(0, 12) + '...');
         } catch (e) { note('failed: ' + e.message, '#dc2626'); }
         turnTapBtn.disabled = false;
       });

@@ -846,6 +846,7 @@
 <p class="form-note">trading fees from the bonding curve. if a fee wallet is saved, the claimed SOL is forwarded to it.</p>
 <button id="claimFees" type="button" class="outline-btn">claim creator fees</button>
 <p id="feesNote" class="form-note"></p>
+<p style="margin-top:12px"><button id="reportBtn" type="button" class="copy-btn">report this coin</button> <span id="reportNote" class="form-note"></span></p>
 </section></main>
 <script>
 const $ = id => document.getElementById(id);
@@ -1175,5 +1176,17 @@ addEventListener("keydown", e => {
   };
   label();
 })();
+</script>
+<script>
+document.getElementById("reportBtn").onclick = async () => {
+  const note = document.getElementById("reportNote");
+  const reason = prompt("What is wrong with this coin? (scam link, bad image, copy…)");
+  if (!reason) return;
+  try {
+    const r = await fetch(window.BULL.api + "/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mint: new URLSearchParams(location.search).get("mint"), reason }) });
+    const j = await r.json();
+    note.textContent = j.ok ? "thanks, the report was sent." : j.error;
+  } catch { note.textContent = "could not send the report."; }
+};
 </script>
 </body></html>

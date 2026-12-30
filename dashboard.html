@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL PAD dashboard (devnet beta)</title>
+<style>
+    /* Base Reset & System Typography */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #f3f4f6;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile-First 9:16 Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Typography Helpers */
+    .font-serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* 1. Top Banner */
+    .top-banner {
+      background-color: #141816;
+      color: #f9fafb;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+
+    .top-banner-line1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .brand-sep {
+      color: #6b7280;
+    }
+
+    .brand-tagline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: #d1d5db;
+    }
+
+    .top-banner-line2 {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .red-sq {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      flex-shrink: 0;
+    }
+
+    /* 2. CA Box */
+    .ca-box {
+      background-color: #e6f7ea;
+      border-left: 4px solid #16a34a;
+      border-bottom: 2px solid #111827;
+      padding: 14px 16px;
+    }
+
+    .ca-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .ca-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .ca-address {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #111827;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .ca-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .copy-feedback {
+      display: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .copy-feedback.visible {
+      display: inline-block;
+    }
+
+    /* 3. Header & Navigation */
+    .site-header {
+      padding: 20px 16px 16px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      background-color: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .logo-box .canva-logo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .logo-box iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+    }
+
+    .logo-credit {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.2;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    .logo-credit a {
+      color: #15803d;
+      text-decoration: none;
+    }
+
+    .logo-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .site-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .site-subtitle {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.35;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 16px;
+    }
+
+    .nav-links a,
+    .green-link {
+      color: #15803d;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .green-link:hover {
+      text-decoration: underline;
+    }
+
+    .social-row {
+      margin-top: 12px;
+    }
+
+    .header-divider {
+      border: 0;
+      border-top: 1px solid #d1d5db;
+      margin: 16px 0 0 0;
+    }
+
+    /* 4. Cards */
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-top: 2px solid #111827;
+      padding: 16px;
+      margin: 16px;
+    }
+
+    .card-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+
+    /* Key-Value Table Rows */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kv-key {
+      color: #4b5563;
+      flex: 1;
+    }
+
+    .kv-val {
+      color: #111827;
+      text-align: right;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .text-red {
+      color: #dc2626;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-footer-link {
+      margin-top: 14px;
+    }
+
+    /* Numbered Lists */
+    .num-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    /* Form Styles */
+    .step-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .step-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder,
+    .search-input::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+    }
+
+    .form-file {
+      width: 100%;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    .form-note {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Trading Pair Buttons */
+    .pair-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pair-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .pair-btn.active {
+      background-color: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .pair-dot-sol {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #16a34a;
+      border-radius: 2px;
+    }
+
+    .pair-dot-usd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      background-color: #d97706;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 50%;
+    }
+
+    .custom-mint-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-mint-wrap.visible {
+      display: block;
+    }
+
+    .pair-preview {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    /* Wallet Buttons */
+    .wallet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .outline-btn {
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .outline-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .wallet-status {
+      display: none;
+      margin-top: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+    }
+
+    .wallet-status.visible {
+      display: block;
+    }
+
+    /* Launch & Tap Buttons */
+    .btn-launch {
+      background-color: #86c99a;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-tap {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .btn-tap:hover {
+      background-color: #15803d;
+    }
+
+    /* 2x2 Stats Grid Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 16px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+    }
+
+    .stat-cell {
+      padding: 12px;
+      border-right: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .stat-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat-cell:nth-child(n+3) {
+      border-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: #4b5563;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    /* 5. Green Section Banners */
+    .section-banner {
+      background-color: #dff4e4;
+      border-left: 4px solid #16a34a;
+      padding: 10px 14px;
+      margin: 20px 16px 12px 16px;
+    }
+
+    .section-banner h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .badge-dry {
+      display: inline-block;
+      border: 1px solid #9ca3af;
+      background-color: #f9fafb;
+      color: #4b5563;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      font-weight: 700;
+    }
+
+    .inline-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      color: #4b5563;
+      font-weight: 600;
+      padding: 6px 8px 6px 0;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 8px 8px 8px 0;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    /* Discover Filter Bar */
+    .discover-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 16px 12px 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-tab {
+      background: none;
+      border: 0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .filter-tab.active {
+      font-weight: 700;
+      color: #111827;
+      text-decoration: underline;
+    }
+
+    .filter-tab:not(.active) {
+      color: #15803d;
+      font-weight: 500;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Prose & Bullet List */
+    .prose-block {
+      margin: 0 16px;
+      font-size: 13.5px;
+      color: #1f2937;
+      line-height: 1.55;
+    }
+
+    .square-list {
+      list-style: none;
+      margin: 12px 16px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #111827;
+    }
+
+    .square-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .green-sq {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background-color: #16a34a;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin: 0 16px;
+    }
+
+    .faq-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+
+    .faq-q {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    /* 6. Footer */
+    .site-footer {
+      margin-top: 24px;
+      padding: 18px 16px 28px 16px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-tagline {
+      margin-top: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #4b5563;
+    }
+  </style><script src="config.js"></script>
+<style>
+@media all {
+  .site-title { animation: rise .6s ease-out both; }
+  .site-subtitle { animation: rise .6s .12s ease-out both; }
+  .card { transition: opacity .5s ease-out, transform .5s ease-out; }
+  .card.wait { opacity: 0; transform: translateY(18px); }
+  .outline-btn, .copy-btn, .pair-btn { transition: transform .15s, box-shadow .15s; }
+  .outline-btn:hover, .copy-btn:hover, .pair-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .outline-btn:active, .copy-btn:active, .pair-btn:active { transform: scale(.96); box-shadow: none; }
+  .green-link { transition: opacity .15s; }
+  .green-link:hover { opacity: .7; }
+  tbody tr { animation: rise .4s ease-out both; }
+  .outline-btn:disabled { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pulse { 50% { opacity: .55; } }
+}
+</style>
+<style>
+:root[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] :is(html,body), html[data-theme="dark"] { background-color:#0b0f0d; color:#e5e7eb; }
+[data-theme="dark"] :is(.app-shell,.card,.stats-grid) { background-color:#141a17; border-color:#2f3a34; }
+[data-theme="dark"] .card { border-top-color:#22c55e; }
+[data-theme="dark"] :is(.ca-box,.section-banner) { background-color:#12301d; border-color:#22c55e; }
+[data-theme="dark"] :is(.site-title,.card-title,.kv-val,.step-heading,.stat-value,.faq-q,.ca-label,.ca-address,.square-list,.section-banner h2,.data-table td,.data-table th,.filter-tab.active) { color:#f3f4f6; }
+[data-theme="dark"] :is(.site-subtitle,.kv-key,.num-list,.form-label,.form-note,.form-file,.pair-preview,.stat-label,.prose-block,.faq-a,.footer-tagline) { color:#b6c2bb; }
+[data-theme="dark"] :is(.green-link,.text-green,.wallet-status,.copy-feedback,.filter-tab:not(.active)) { color:#4ade80; }
+[data-theme="dark"] .text-red { color:#f87171; }
+[data-theme="dark"] :is(input,textarea,select,.copy-btn,.outline-btn,.pair-btn,.badge-dry) { background-color:#1c2420; border-color:#4b5a51; color:#f3f4f6; }
+[data-theme="dark"] :is(.copy-btn,.outline-btn):hover { background-color:#27332c; }
+[data-theme="dark"] .pair-btn.active { background-color:#22c55e; border-color:#22c55e; color:#06210f; }
+[data-theme="dark"] :is(.card-title,.step-section,.stat-cell,.faq-item,.header-divider,.site-footer,.data-table th) { border-color:#2f3a34; }
+#themeBtn { position:fixed; left:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:99; padding:8px 14px; border-radius:999px; border:1px solid #111827; background:#fff; color:#111827; font:600 13px sans-serif; cursor:pointer; }
+[data-theme="dark"] #themeBtn { background:#1c2420; color:#f3f4f6; border-color:#22c55e; }
+</style>
+<script>
+// Apply the saved theme before the page is drawn.
+(() => {
+  let theme;
+  try { theme = localStorage.getItem("theme"); } catch {}
+  document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+})();
+</script>
+</head><body>
+<main style="max-width:560px;margin:0 auto;padding:16px">
+<p><a class="green-link" href="pad.html">← BULL PAD</a> · beta on Solana devnet</p>
+<section class="card">
+<h2 class="card-title">my dashboard</h2>
+<button id="connectPhantomBtn" type="button" class="outline-btn">connect phantom</button>
+<button id="connectSolflareBtn" type="button" class="outline-btn">connect solflare</button>
+<p id="walletStatus" class="wallet-status"></p>
+<button id="load" type="button" class="outline-btn">load my coins</button>
+<p id="launchNote" class="form-note"></p>
+</section>
+<section class="card"><h2 class="card-title">coins I created</h2><div id="mine">-</div></section>
+<section class="card"><h2 class="card-title">coins I hold</h2><div id="held">-</div></section>
+<section class="card">
+<h2 class="card-title">moderator</h2>
+<button id="modOpen" type="button" class="copy-btn">open moderator tools</button>
+<p id="modNote" class="form-note"></p><div id="modList"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let wallet = null, walletName = "";
+const say = m => { $("launchNote").textContent = m; };
+async function connect(w, label) {
+  const st = $("walletStatus");
+  st.classList.add("visible");
+  if (!w) {
+    st.textContent = "Open this site in your " + label + " app browser.";
+    return;
+  }
+  try {
+    await w.connect();
+    wallet = w;
+    walletName = label;
+    const a = w.publicKey.toString();
+    st.textContent = "connected: " + label + " (" + a.slice(0, 4) + "..." + a.slice(-4) + ")";
+  } catch (e) {
+    st.textContent = "not connected: " + e.message;
+  }
+}
+
+$("connectPhantomBtn").onclick = () => connect(window.phantom?.solana, "Phantom");
+$("connectSolflareBtn").onclick = () => connect(window.solflare, "Solflare");
+
+const CONFIG = BULL.poolConfig; // Shared pool config address
+const config = () => { try { return CONFIG || localStorage.getItem("cfg2SOL"); } catch { return CONFIG; } };
+if (location.search === "?config") void 0;
+let L;
+
+async function lib() {
+  if (L) return L;
+  globalThis.Buffer = (await import("https://esm.sh/buffer@6.0.3")).Buffer;
+  const S = await import("https://esm.sh/@solana/web3.js@1.98.0");
+  const BN = (await import("https://esm.sh/bn.js@5.2.1")).default;
+  const D = await import("https://esm.sh/@meteora-ag/dynamic-bonding-curve-sdk@2.0.0?deps=@solana/web3.js@1.98.0");
+  const c = new S.Connection(BULL.rpc, "confirmed");
+  return L = { S, BN, D, c, client: new D.DynamicBondingCurveClient(c, "confirmed") };
+}
+
+async function send(tx, ...signers) {
+  const { c } = await lib(), bh = await c.getLatestBlockhash();
+  tx.feePayer = wallet.publicKey;
+  tx.recentBlockhash = bh.blockhash;
+  say("Approve in your wallet…");
+  const signed = await wallet.signTransaction(tx);
+  if (signers.length) signed.partialSign(...signers);
+  const sig = await c.sendRawTransaction(signed.serialize());
+  say("Waiting for confirmation…");
+  const r = await c.confirmTransaction({ signature: sig, ...bh });
+  if (r.value.err) throw Error("The transaction failed.");
+  return sig;
+}
+
+let trading = false;
+
+function units(text, dec) {
+  const m = String(text).trim().replace(",", ".").match(/^(\d*)(?:\.(\d*))?$/);
+  if (!m || !(m[1] || m[2])) return null;
+  return (m[1] || "0") + (m[2] || "").slice(0, dec).padEnd(dec, "0");
+}
+
+async function trade(mint, sell, text) {
+  if (!wallet) { alert("Connect a wallet first."); return; }
+  if (trading) return;
+  trading = true;
+  try {
+    const { S, BN, D, c, client } = await lib(), base = new S.PublicKey(mint), owner = wallet.publicKey;
+    if (!config()) throw Error("No pool config found.");
+    const cfgKey = new S.PublicKey(config()), pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), base, cfgKey);
+    const state = await client.state.getPool(pool);
+    if (!state) throw Error("This coin has no trading pool.");
+    const cfg = await client.state.getPoolConfig(cfgKey);
+    const all = sell && text.trim().toLowerCase() === "all";
+    const typed = all ? null : units(text, sell ? 6 : 9);
+    if (!all && (!typed || !Number(typed))) throw Error(sell ? "Type how many coins to sell, or all." : "Type how much SOL to spend, e.g. 0.05");
+    let amountIn = new BN(typed || 0);
+    if (sell) {
+      const held = await c.getParsedTokenAccountsByOwner(owner, { mint: base });
+      const have = held.value.reduce((n, a) => n.add(new BN(a.account.data.parsed.info.tokenAmount.amount)), new BN(0));
+      if (have.isZero()) throw Error("You hold none of this coin.");
+      if (all) amountIn = have;
+      else if (amountIn.gt(have)) throw Error("You only hold " + Number(have.toString()) / 1e6 + " coins.");
+    }
+    const fees = await D.getSwapQuoteTransferFees(c, cfg, { baseMint: base });
+    const args = { swapBaseForQuote: sell, swapMode: D.SwapMode.ExactIn, amountIn };
+    const quote = client.pool.swapQuote2({ virtualPool: state, config: cfg, ...args, slippageBps: 500, hasReferral: false, eligibleForFirstSwapWithMinFee: false, currentPoint: new BN(Math.floor(Date.now() / 1000)), ...fees });
+    await send(await client.pool.swap2({ owner, payer: owner, pool, ...args, minimumAmountOut: quote.minimumAmountOut, referralTokenAccount: null }));
+    say(sell ? "Sold!" : "Bought!");
+    alert(sell ? "Sold!" : "Bought!");
+  } catch (e) {
+    say("Failed: " + e.message);
+    alert("Trade failed: " + e.message);
+  }
+  trading = false;
+}
+
+
+
+async function api(path, body) {
+  const r = await fetch(BULL.api + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw Error(j.error || "Server error " + r.status);
+  return j;
+}
+const line = (box, text, mint) => {
+  const p = box.appendChild(document.createElement("p"));
+  p.append(text + " ");
+  if (mint) p.append(Object.assign(document.createElement("a"), { className: "green-link", href: "coin.html?mint=" + encodeURIComponent(mint), textContent: "open" }));
+  return p;
+};
+$("load").onclick = async () => {
+  if (!wallet?.publicKey) return say("Connect your wallet first.");
+  $("load").disabled = true;
+  try {
+    say("Loading…");
+    const { S, D, c, client } = await lib(), me = wallet.publicKey, key = new S.PublicKey(config());
+    const { tokens } = await api("/api/tokens");
+    const owned = await c.getParsedTokenAccountsByOwner(me, { programId: new S.PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA") });
+    const balance = {};
+    for (const a of owned.value) { const i = a.account.data.parsed.info; balance[i.mint] = (balance[i.mint] || 0) + i.tokenAmount.uiAmount; }
+    const find = (o, depth = 0) => !o || typeof o !== "object" || depth > 2 ? null
+      : o.creator && o.creatorQuoteFee ? o : Object.values(o).reduce((hit, v) => hit || find(v, depth + 1), null);
+    $("mine").textContent = $("held").textContent = "";
+    let failed = 0;
+    for (const t of tokens.slice(0, 40)) {
+      const label = t.name + " ($" + t.symbol + ")";
+      if (balance[t.mint] > 0) line($("held"), label + ": " + balance[t.mint].toLocaleString() + " coins", t.mint);
+      try {
+        const pool = D.deriveDbcPoolAddress(new S.PublicKey("So11111111111111111111111111111111111111112"), new S.PublicKey(t.mint), key);
+        const info = find(await client.state.getPool(pool));
+        if (info && info.creator.toString() === me.toString())
+          line($("mine"), label + ": " + (Number(info.creatorQuoteFee.toString()) / 1e9).toFixed(5) + " SOL fees to claim, faucet " + (t.has_faucet ? "on" : "off"), t.mint);
+      } catch { failed++; }
+    }
+    for (const id of ["mine", "held"]) if (!$(id).childElementCount) $(id).textContent = "nothing yet.";
+    say(failed ? "Loaded, but " + failed + " coins could not be checked. Try again in a moment." : "Loaded.");
+  } catch (e) { say("Failed: " + e.message); }
+  $("load").disabled = false;
+};
+async function moderate(action, mint) {
+  if (!wallet?.publicKey) throw Error("connect the moderator wallet first");
+  const time = Date.now();
+  const { signature } = await wallet.signMessage(new TextEncoder().encode(`BULL admin\nAction: ${action}\nMint: ${mint || "-"}\nTime: ${time}`), "utf8");
+  return api("/api/admin", { action, mint, time, signature: btoa(String.fromCharCode(...signature)) });
+}
+$("modOpen").onclick = async () => {
+  try {
+    const { reports, hidden } = await moderate("list");
+    $("modList").textContent = "";
+    const row = (text, mint, action) => {
+      const p = line($("modList"), text, mint);
+      const b = p.appendChild(Object.assign(document.createElement("button"), { type: "button", className: "copy-btn", textContent: action }));
+      b.onclick = async () => {
+        try { await moderate(action, mint); $("modNote").textContent = action + " done. Open the tools again to refresh."; }
+        catch (e) { $("modNote").textContent = e.message; }
+      };
+    };
+    for (const r of reports) row(r.mint.slice(0, 4) + "…" + r.mint.slice(-4) + ": " + r.reason, r.mint, "hide");
+    for (const h of hidden) row("hidden: " + h.name, h.mint, "unhide");
+    $("modNote").textContent = reports.length + " reports, " + hidden.length + " hidden.";
+  } catch (e) { $("modNote").textContent = e.message; }
+};
+</script>
+<button id="themeBtn" type="button"></button>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("themeBtn");
+  const label = () => { btn.textContent = root.dataset.theme === "dark" ? "\u2600\uFE0F Light" : "\u{1F319} Dark"; };
+  btn.onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
+  };
+  label();
+})();
+</script>
+</body></html>
