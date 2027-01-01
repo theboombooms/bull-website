@@ -833,19 +833,10 @@
     <div class="ca-box">
       <div class="ca-row">
         <span class="ca-label">CA:</span>
-        <span id="caAddress" class="ca-address">BDPCC3ktbmfKY3Q2rWK3gSUw7NwqXQCbh7Mf33nanbRW</span>
-      </div>
-      <div class="ca-actions">
-        <button id="copyCaBtn" type="button" class="copy-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-          <span>copy ca</span>
-        </button>
-        <span id="copyFeedback" class="copy-feedback">copied!</span>
+        <a class="green-link ca-address" href="https://x.com/BullPadProject" target="_blank" rel="noopener noreferrer">view CA on BullPad verified X account</a>
       </div>
     </div>
+
 
     <!-- 3. Header & Navigation -->
     <header class="site-header">
@@ -1406,32 +1397,6 @@
 
   <script>
     (function () {
-      var CA_TEXT = 'BDPCC3ktbmfKY3Q2rWK3gSUw7NwqXQCbh7Mf33nanbRW';
-
-      // Copy CA button
-      var copyBtn = document.getElementById('copyCaBtn');
-      var copyFeedback = document.getElementById('copyFeedback');
-      var copyTimer = null;
-
-      copyBtn.addEventListener('click', function () {
-        var temp = document.createElement('textarea');
-        temp.value = CA_TEXT;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          document.execCommand('copy');
-        } catch (e) {}
-        document.body.removeChild(temp);
-
-        copyFeedback.classList.add('visible');
-        if (copyTimer) clearTimeout(copyTimer);
-        copyTimer = setTimeout(function () {
-          copyFeedback.classList.remove('visible');
-        }, 1800);
-      });
-
       // Trading pair selector and live ticker preview
       var tickerInput = document.getElementById('tokenTicker');
       var pairTickerPreview = document.getElementById('pairTickerPreview');
