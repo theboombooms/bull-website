@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BULL PAD: devnet beta</title>
+<style>
+    /* Base Reset & System Typography */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #f3f4f6;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mobile-First 9:16 Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      min-height: 100vh;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Typography Helpers */
+    .font-serif {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    .font-mono {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* 1. Top Banner */
+    .top-banner {
+      background-color: #141816;
+      color: #f9fafb;
+      padding: 12px 16px;
+      font-size: 12px;
+    }
+
+    .top-banner-line1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #ffffff;
+    }
+
+    .brand-sep {
+      color: #6b7280;
+    }
+
+    .brand-tagline {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      color: #d1d5db;
+    }
+
+    .top-banner-line2 {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 11px;
+      color: #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .red-sq {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: #dc2626;
+      flex-shrink: 0;
+    }
+
+    /* 2. CA Box */
+    .ca-box {
+      background-color: #e6f7ea;
+      border-left: 4px solid #16a34a;
+      border-bottom: 2px solid #111827;
+      padding: 14px 16px;
+    }
+
+    .ca-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .ca-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-weight: 700;
+      font-size: 12px;
+      color: #111827;
+      flex-shrink: 0;
+    }
+
+    .ca-address {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #111827;
+      word-break: break-all;
+      line-height: 1.4;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .ca-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .copy-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .copy-feedback {
+      display: none;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .copy-feedback.visible {
+      display: inline-block;
+    }
+
+    /* 3. Header & Navigation */
+    .site-header {
+      padding: 20px 16px 16px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      min-width: 56px;
+      min-height: 56px;
+      background-color: #000000;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .logo-box .canva-logo-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .logo-box iframe {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      display: block;
+    }
+
+    .logo-credit {
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.2;
+      color: #4b5563;
+      text-align: center;
+    }
+
+    .logo-credit a {
+      color: #15803d;
+      text-decoration: none;
+    }
+
+    .logo-credit a:hover {
+      text-decoration: underline;
+    }
+
+    .site-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .site-subtitle {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 14px;
+      color: #374151;
+      line-height: 1.35;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 16px;
+    }
+
+    .nav-links a,
+    .green-link {
+      color: #15803d;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover,
+    .green-link:hover {
+      text-decoration: underline;
+    }
+
+    .social-row {
+      margin-top: 12px;
+    }
+
+    .header-divider {
+      border: 0;
+      border-top: 1px solid #d1d5db;
+      margin: 16px 0 0 0;
+    }
+
+    /* 4. Cards */
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #d1d5db;
+      border-top: 2px solid #111827;
+      padding: 16px;
+      margin: 16px;
+    }
+
+    .card-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 12px;
+    }
+
+    /* Key-Value Table Rows */
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .kv-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kv-key {
+      color: #4b5563;
+      flex: 1;
+    }
+
+    .kv-val {
+      color: #111827;
+      text-align: right;
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .text-red {
+      color: #dc2626;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-footer-link {
+      margin-top: 14px;
+    }
+
+    /* Numbered Lists */
+    .num-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: #1f2937;
+    }
+
+    /* Form Styles */
+    .step-section {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .step-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step-heading {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      color: #111827;
+      padding: 7px 9px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder,
+    .search-input::placeholder {
+      color: #9ca3af;
+      opacity: 1;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #16a34a;
+    }
+
+    .form-file {
+      width: 100%;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    .form-note {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Trading Pair Buttons */
+    .pair-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pair-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: 'Courier New', Courier, monospace;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    .pair-btn.active {
+      background-color: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .pair-dot-sol {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      background-color: #16a34a;
+      border-radius: 2px;
+    }
+
+    .pair-dot-usd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 12px;
+      height: 12px;
+      background-color: #d97706;
+      color: #ffffff;
+      font-size: 8px;
+      font-weight: 700;
+      border-radius: 50%;
+    }
+
+    .custom-mint-wrap {
+      display: none;
+      margin-top: 8px;
+    }
+
+    .custom-mint-wrap.visible {
+      display: block;
+    }
+
+    .pair-preview {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #4b5563;
+      margin-top: 8px;
+    }
+
+    /* Wallet Buttons */
+    .wallet-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .outline-btn {
+      background-color: #ffffff;
+      border: 1px solid #111827;
+      color: #111827;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .outline-btn:hover {
+      background-color: #f3f4f6;
+    }
+
+    .wallet-status {
+      display: none;
+      margin-top: 8px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      color: #15803d;
+    }
+
+    .wallet-status.visible {
+      display: block;
+    }
+
+    /* Launch & Tap Buttons */
+    .btn-launch {
+      background-color: #86c99a;
+      color: #ffffff;
+      border: 0;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-tap {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: 0;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+    }
+
+    .btn-tap:hover {
+      background-color: #15803d;
+    }
+
+    /* 2x2 Stats Grid Card */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 16px;
+      border: 1px solid #d1d5db;
+      background-color: #ffffff;
+    }
+
+    .stat-cell {
+      padding: 12px;
+      border-right: 1px solid #e5e7eb;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .stat-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .stat-cell:nth-child(n+3) {
+      border-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: #4b5563;
+      line-height: 1.3;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #111827;
+      margin-top: 6px;
+    }
+
+    /* 5. Green Section Banners */
+    .section-banner {
+      background-color: #dff4e4;
+      border-left: 4px solid #16a34a;
+      padding: 10px 14px;
+      margin: 20px 16px 12px 16px;
+    }
+
+    .section-banner h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.2;
+    }
+
+    .badge-dry {
+      display: inline-block;
+      border: 1px solid #9ca3af;
+      background-color: #f9fafb;
+      color: #4b5563;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10.5px;
+      padding: 2px 6px;
+      font-weight: 700;
+    }
+
+    .inline-links {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+
+    .data-table th {
+      color: #4b5563;
+      font-weight: 600;
+      padding: 6px 8px 6px 0;
+      border-bottom: 1px solid #111827;
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 8px 8px 8px 0;
+      color: #111827;
+      font-size: 12px;
+    }
+
+    /* Discover Filter Bar */
+    .discover-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 0 16px 12px 16px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .filter-tab {
+      background: none;
+      border: 0;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+
+    .filter-tab.active {
+      font-weight: 700;
+      color: #111827;
+      text-decoration: underline;
+    }
+
+    .filter-tab:not(.active) {
+      color: #15803d;
+      font-weight: 500;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid #9ca3af;
+      background-color: #ffffff;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    /* Prose & Bullet List */
+    .prose-block {
+      margin: 0 16px;
+      font-size: 13.5px;
+      color: #1f2937;
+      line-height: 1.55;
+    }
+
+    .square-list {
+      list-style: none;
+      margin: 12px 16px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #111827;
+    }
+
+    .square-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .green-sq {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background-color: #16a34a;
+      flex-shrink: 0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      margin: 0 16px;
+    }
+
+    .faq-item {
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
+    }
+
+    .faq-q {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .faq-a {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    /* 6. Footer */
+    .site-footer {
+      margin-top: 24px;
+      padding: 18px 16px 28px 16px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    .footer-tagline {
+      margin-top: 10px;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 13px;
+      color: #4b5563;
+    }
+  </style><script src="config.js"></script>
+<style>
+@media all {
+  .site-title { animation: rise .6s ease-out both; }
+  .site-subtitle { animation: rise .6s .12s ease-out both; }
+  .card { transition: opacity .5s ease-out, transform .5s ease-out; }
+  .card.wait { opacity: 0; transform: translateY(18px); }
+  .outline-btn, .copy-btn, .pair-btn { transition: transform .15s, box-shadow .15s; }
+  .outline-btn:hover, .copy-btn:hover, .pair-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,.15); }
+  .outline-btn:active, .copy-btn:active, .pair-btn:active { transform: scale(.96); box-shadow: none; }
+  .green-link { transition: opacity .15s; }
+  .green-link:hover { opacity: .7; }
+  tbody tr { animation: rise .4s ease-out both; }
+  .outline-btn:disabled { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes pulse { 50% { opacity: .55; } }
+}
+</style>
+<style>
+:root[data-theme="dark"] { color-scheme: dark; }
+[data-theme="dark"] :is(html,body), html[data-theme="dark"] { background-color:#0b0f0d; color:#e5e7eb; }
+[data-theme="dark"] :is(.app-shell,.card,.stats-grid) { background-color:#141a17; border-color:#2f3a34; }
+[data-theme="dark"] .card { border-top-color:#22c55e; }
+[data-theme="dark"] :is(.ca-box,.section-banner) { background-color:#12301d; border-color:#22c55e; }
+[data-theme="dark"] :is(.site-title,.card-title,.kv-val,.step-heading,.stat-value,.faq-q,.ca-label,.ca-address,.square-list,.section-banner h2,.data-table td,.data-table th,.filter-tab.active) { color:#f3f4f6; }
+[data-theme="dark"] :is(.site-subtitle,.kv-key,.num-list,.form-label,.form-note,.form-file,.pair-preview,.stat-label,.prose-block,.faq-a,.footer-tagline) { color:#b6c2bb; }
+[data-theme="dark"] :is(.green-link,.text-green,.wallet-status,.copy-feedback,.filter-tab:not(.active)) { color:#4ade80; }
+[data-theme="dark"] .text-red { color:#f87171; }
+[data-theme="dark"] :is(input,textarea,select,.copy-btn,.outline-btn,.pair-btn,.badge-dry) { background-color:#1c2420; border-color:#4b5a51; color:#f3f4f6; }
+[data-theme="dark"] :is(.copy-btn,.outline-btn):hover { background-color:#27332c; }
+[data-theme="dark"] .pair-btn.active { background-color:#22c55e; border-color:#22c55e; color:#06210f; }
+[data-theme="dark"] :is(.card-title,.step-section,.stat-cell,.faq-item,.header-divider,.site-footer,.data-table th) { border-color:#2f3a34; }
+#themeBtn { position:fixed; left:10px; bottom:calc(10px + env(safe-area-inset-bottom,0px)); z-index:99; padding:8px 14px; border-radius:999px; border:1px solid #111827; background:#fff; color:#111827; font:600 13px sans-serif; cursor:pointer; }
+[data-theme="dark"] #themeBtn { background:#1c2420; color:#f3f4f6; border-color:#22c55e; }
+</style>
+<script>
+// Apply the saved theme before the page is drawn.
+(() => {
+  let theme;
+  try { theme = localStorage.getItem("theme"); } catch {}
+  document.documentElement.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+})();
+</script>
+</head>
+<body>
+<main style="max-width:620px;margin:0 auto;padding:16px;line-height:1.7">
+<p><a class="green-link" href="pad.html">← BULL PAD</a></p>
+<article class="card">
+<img src="post1.png" alt="A pixel bull at sunset" style="width:100%;height:auto;border-radius:10px">
+<h1 class="card-title">BULL PAD: a community-first launchpad, now in devnet beta</h1>
+<p class="form-note">From community, to community.</p>
+<p class="prose-block">Launching a coin on Solana has never been easier. Building something around that coin is still hard. Many launches follow the same pattern: a ticker appears, attention peaks early, and people who arrive later have little to go on beyond a chart.</p>
+<p class="prose-block">BULL PAD started from a simple question: what would a launchpad look like if joining a community was treated as seriously as creating a coin? This article explains what we have built so far, how it works, and just as importantly, what it does not do yet.</p>
+<h2 class="step-heading">The problem we are looking at</h2>
+<p class="prose-block">A newcomer usually has one way to take part in a new coin, which is to buy it. That means taking a risk before knowing anything about the people behind it. Creators, on their side, have few built-in tools to welcome early supporters.</p>
+<p class="prose-block">We do not claim to have solved this. We are testing one approach: give creators a way to share their own coin, and give participants a visible record of what they have done.</p>
+<h2 class="step-heading">Launching a coin</h2>
+<p class="prose-block">A creator connects a wallet, picks a name and ticker, adds a picture and links, and signs the launch. The coin trades on a Meteora dynamic bonding curve paired with SOL. Supply is fixed at one billion tokens with six decimals.</p>
+<p class="prose-block">Every coin listed in Discover has its own page with its address, links, buy and sell controls, and a progress bar showing how much SOL the curve holds compared with the amount needed to graduate.</p>
+<h2 class="step-heading">Creator faucets</h2>
+<p class="prose-block">A creator can send some of their coins to the faucet and choose how many each claim gives. Visitors can claim once a day per coin, within daily limits. It lets someone hold a coin before deciding whether to trade it.</p>
+<p class="prose-block">Coins sent to the faucet cannot be withdrawn, and claims stop when the balance runs out. The faucet is run by the BULL PAD server, so it relies on us to operate it.</p>
+<h2 class="step-heading">Creator fees</h2>
+<p class="prose-block">Trades on the curve generate fees. The creator share can be claimed from the coin page. If a fee wallet has been saved, the claimed SOL is forwarded to it in the same transaction.</p>
+<p class="prose-block">This is not automatic. The creator has to request the claim and sign it, and visitors should not assume fees will be used in any particular way.</p>
+<h2 class="step-heading">Getting test SOL</h2>
+<p class="prose-block">The standard tap sends 0.1 devnet SOL. A special faucet sends 0.2 devnet SOL to users who sign in with a GitHub account at least 30 days old and pass a Cloudflare human check. Both have daily limits and depend on the faucet wallet having funds.</p>
+<h2 class="step-heading">Community features</h2>
+<p class="prose-block">My Dashboard shows the coins you created and hold. Seven badges recognise actions such as claiming, launching and opening a faucet, and they feed a public leaderboard. Badges are for recognition only. They carry no monetary value and are not a promise of any airdrop.</p>
+<h2 class="step-heading">Safety and moderation</h2>
+<p class="prose-block">Anyone can report a coin, and a moderator can hide it from the site. Hiding a coin does not remove it from the blockchain, so always check an address yourself before interacting with it.</p>
+<p class="prose-block">BULL PAD will never ask for your seed phrase or private key. Treat any message that does as a scam.</p>
+<h2 class="step-heading">A short tour, from first visit to first coin</h2>
+<p class="prose-block">The first thing to do is switch your wallet to devnet. This matters more than it sounds. Wallets keep separate balances for each network, so a wallet that looks empty on one can hold funds on another. If a transaction fails for no clear reason, the network setting is the first thing worth checking.</p>
+<p class="prose-block">Once you are on devnet, you need a little test SOL. It pays network fees and the small rent required to create accounts on chain. Without it, even a free looking action such as receiving a new token for the first time can fail. The tap on the front page exists for this. Paste your address, press the button, and wait a few seconds.</p>
+<p class="prose-block">With SOL in hand, you can browse Discover. Each entry shows the coin, shortened address and launch date. You can search by name, ticker or address, filter for coins with an active faucet, and sort the list. Opening a coin page gives you the picture and description supplied by its creator, any links they added, the curve progress bar and the trading controls.</p>
+<p class="prose-block">If you would rather create than browse, go to the launch section. Connect your wallet, choose a name and ticker, add a picture, a short description and links if you have them, then launch. Your wallet will ask you to approve a transaction and afterwards to sign a couple of messages. The transaction creates the coin. The messages prove that the picture and links come from you.</p>
+<h2 class="step-heading">What a bonding curve means here</h2>
+<p class="prose-block">A bonding curve is a pool that sets the price by formula instead of waiting for a buyer and a seller to agree. When people buy, SOL goes into the curve, tokens come out and the price rises. When people sell, the reverse happens. You can usually trade at any moment, although the price you get depends on how much is already in the curve and how large your order is.</p>
+<p class="prose-block">BULL PAD uses Meteora's dynamic bonding curve. We did not write our own market contract, and that was deliberate. Writing a program that holds other people's funds is a serious job, and using an existing one removes a large category of mistakes we could otherwise have made. It does not remove all risk. The settings we chose, the website and the server are still our responsibility.</p>
+<p class="prose-block">On devnet the curve is intentionally small, moving from a market value of about 1 SOL to about 4 SOL before it graduates. That makes it possible to see the whole life of a coin in a few test trades. Mainnet settings would have to be very different, because a curve that small could be bought out for very little.</p>
+<p class="prose-block">The progress bar on a coin page shows the SOL currently held by the curve against the amount required to graduate. It is a measure of one pool on one network. It is not a measure of quality, popularity or future price.</p>
+<p class="prose-block">Each trade carries a fee of one percent on the devnet configuration. Part of that goes to Meteora as the protocol, and the rest is the creator's share. BULL PAD takes no share of trading fees on devnet.</p>
+<h2 class="step-heading">A closer look at creator faucets</h2>
+<p class="prose-block">The faucet is the feature we care about most, so it deserves more detail. Nothing is minted for it. The supply of a coin is fixed at launch, so a creator who wants to give coins away has to own them first, usually by buying some on the curve like anyone else.</p>
+<p class="prose-block">The creator then sends coins to the faucet address shown on the coin page. There is a button that does this directly, which avoids copying addresses by hand. After that, the creator sets how many coins each claim should give and signs a message to confirm it. Setting the amount to zero turns the faucet off.</p>
+<p class="prose-block">A visitor only needs to paste an address. Each wallet can claim a given coin once per day, and so can each internet connection. There is also an overall daily ceiling across all coins. These limits are blunt tools. A determined person with many wallets and connections can still take more than their share, which is one reason this stays on devnet while we learn.</p>
+<p class="prose-block">Creators should think before sending. Coins held by the faucet are controlled by our server's wallet and there is no withdraw button. Send an amount you are comfortable giving away completely. If you want to run a faucet over several weeks, it is safer to top it up in small portions than to deposit everything on the first day.</p>
+<h2 class="step-heading">How your signature protects your coin page</h2>
+<p class="prose-block">A coin page is only useful if strangers cannot rewrite it. When you change a picture, description, link, fee wallet or faucet setting, your wallet signs a plain text message that names the coin, the new values or action and the time.</p>
+<p class="prose-block">The server checks that signature against the wallet that created the coin, which it looks up on chain, and rejects requests older than a few minutes. Signing such a message costs nothing and does not move funds. Even so, read what your wallet shows you before approving. That habit is worth keeping on every site, including this one.</p>
+<p class="prose-block">Your private key and seed phrase never leave your wallet. No part of BULL PAD needs them, and there is no form anywhere on the site that asks for them.</p>
+<h2 class="step-heading">What happens behind the page</h2>
+<p class="prose-block">The website is a set of static pages hosted on GitHub Pages. A Cloudflare Worker sits behind them and handles anything that needs a server, such as saving coin details, running the faucets and reading the leaderboard. Data is kept in a Supabase database with row level security turned on, so the public cannot read or write the tables directly.</p>
+<p class="prose-block">Launches and trades do not pass through our server. Your wallet signs them and sends them to Solana. The server checks the chain before listing a coin, confirming that the token exists, that it has the expected supply and decimals and that it was created through our pool configuration.</p>
+<p class="prose-block">Daily limits are enforced inside the database as well as in the server code. That way two requests arriving at the same instant cannot both slip under the limit. For rate limiting, connection addresses are turned into a daily fingerprint before they are stored, and the address itself is not written to the table. A fingerprint like this reduces what is kept, but it should not be mistaken for full anonymity. Wallet addresses you submit are stored, and anything sent on chain is public.</p>
+<h2 class="step-heading">Badges and the leaderboard</h2>
+<p class="prose-block">Badges turn activity into something you can see. First Sip is for your first tap claim and Thirsty Bull for your seventh. Verified Bull comes from the special faucet with its GitHub and human checks. Explorer is earned by claiming from three different creator faucets.</p>
+<p class="prose-block">On the creator side, Creator marks your first launch, Serial Creator your fifth, and Generous Bull is for switching on a faucet. Each badge is worth points and the leaderboard sorts wallets by total. Tapping a badge shows what it takes to earn it and, where known, when it was reached.</p>
+<p class="prose-block">We want to be clear about their limits. A tap claim can be requested for any address, so some badges do not prove that a person owns a wallet or did anything difficult. That is fine for a friendly scoreboard. It would not be fine as the basis for handing out money, and we do not use it that way.</p>
+<h2 class="step-heading">Your own corner: the dashboard</h2>
+<p class="prose-block">My Dashboard brings your activity into one place. After connecting a wallet you can load the coins you created, with the fees waiting to be claimed and whether the faucet is on, and the coins you hold.</p>
+<p class="prose-block">The dashboard reads from a public devnet connection, which is shared and sometimes slow. If a few coins fail to load, waiting a moment and trying again usually helps. It is a view, not a vault. Claiming and faucet settings still happen on each coin page.</p>
+<h2 class="step-heading">Moderation, and its limits</h2>
+<p class="prose-block">An open launch tool will attract things that do not belong, such as copied names, misleading links or offensive pictures. Every coin page has a report button. Reports go to a moderator who can hide a coin from the site and bring it back if the decision was wrong.</p>
+<p class="prose-block">Moderation happens after the fact. A coin can be visible for a while before anyone reports it, and hiding it here does nothing to the token on chain. Please do not treat a listing as an endorsement. We have not checked the people behind any coin.</p>
+<h2 class="step-heading">Staying safe</h2>
+<p class="prose-block">Check the address, not only the name. Anyone can create a coin with a familiar ticker. Use the official links: our X account is @BullPadProject and our Telegram is t.me/bullpadprojects. Be suspicious of direct messages offering help, airdrops or early access.</p>
+<p class="prose-block">If you want to verify something yourself, copy a coin or transaction address into Solscan and select devnet. You will see the supply, holders and history. It takes a minute and it is the best habit you can build before you ever touch real funds.</p>
+<h2 class="step-heading">Questions people tend to ask</h2>
+<p class="prose-block">Can I sell my devnet tokens for real money? No. They exist only on a test network.</p>
+<p class="prose-block">Will testers receive an airdrop on mainnet? We are not offering or promising one. Please do not use the beta with that expectation.</p>
+<p class="prose-block">Is the code safe? It has been tested by use, which is not the same as an audit. Assume there are bugs we have not found.</p>
+<p class="prose-block">Why did my claim fail? The usual reasons are that you already claimed today, the daily ceiling was reached, the faucet has run low or the network was busy. The message under the button says which one the server saw.</p>
+<p class="prose-block">Do I need a phone or a computer? Either works. Much of the testing so far has been done from a phone. For launching and trading, opening the site inside your wallet's own browser is usually the smoothest route.</p>
+<h2 class="step-heading">What feedback helps most</h2>
+<p class="prose-block">The most useful report describes what you pressed, what you expected and what happened, together with the exact error text. A screenshot helps. Please never include a seed phrase or private key in it.</p>
+<p class="prose-block">We are also interested in things that are not bugs. Was any step confusing? Did you understand what you were signing? Did a faucet make you more curious about a coin, or did you claim and leave? The answers will shape the next version far more than a list of feature wishes.</p>
+<h2 class="step-heading">What this beta is not</h2>
+<p class="prose-block">BULL PAD runs on Solana devnet only. Devnet SOL and tokens have no monetary value. The code has not been independently audited, and parts of the service may fail or change without notice.</p>
+<p class="prose-block">Nothing here is financial advice or an offer to sell anything.</p>
+<h2 class="step-heading">Why we are starting on devnet</h2>
+<p class="prose-block">It would be quicker to switch the network setting and call this a launch. We have chosen not to, and the reason is simple: mistakes on a test network are lessons, while mistakes with real funds are losses that often cannot be reversed.</p>
+<p class="prose-block">Testing has already shown why that matters. During development we found and fixed problems such as a new coin launching successfully but failing to appear in the listing, because its name was recorded in a different part of the transaction than the server was reading. We also had to tighten database access, limits and signature checks. None of these were dramatic on devnet. Any of them could have been painful elsewhere.</p>
+<p class="prose-block">Devnet also behaves differently from mainnet. It can be slow, it is occasionally reset or rate limited, and nobody there is trying very hard to steal anything, because there is nothing to steal. A beta that works on devnet is a good sign, not a proof. An independent review would still be needed before real money is involved.</p>
+<h2 class="step-heading">If you are a creator, try this</h2>
+<p class="prose-block">Start by launching a test coin with a clear name and an honest description. Open its page and check that the picture and links are the ones you meant to add. Buy a small amount, then sell some of it, so you understand what your community will see when they do the same.</p>
+<p class="prose-block">Next, send a modest number of coins to the faucet and set a claim size that lets many people take part. Ask a friend to claim from their own phone. Their first experience will show you things you no longer notice, such as a step that needs explaining or a button that is easy to miss.</p>
+<p class="prose-block">Finally, think about what you would say to your community if this were real. Who holds how much? What happens to the fees? What can you promise, and what can you only hope for? Writing those answers down during a test is cheap practice. Creators who are open about these things give people a fair chance to decide for themselves.</p>
+<h2 class="step-heading">How the project is being built</h2>
+<p class="prose-block">BULL PAD has been put together in small steps: get one thing working, test it by hand, write down what broke, then move on. The database came first, then token listing, creator faucets, fee claims, moderation, the dashboard and badges.</p>
+<p class="prose-block">This approach is slow in places and it shows. Some screens are plainer than we would like, some waits are longer than they should be, and parts of the design will change. We would rather improve something people can already use than keep it hidden until it looks finished.</p>
+<p class="prose-block">When something changes in a way that affects you, such as claim amounts, limits or how a feature behaves, we want to say so openly on our official channels. A small project earns trust mostly by being predictable and by admitting when it got something wrong. That is the standard we want to be held to, during the beta and after it.</p>
+<h2 class="step-heading">Where we want to go</h2>
+<p class="prose-block">Mainnet is a goal. Before it happens we want an independent code review, stronger protection against bots, dedicated infrastructure and a clear view of the legal requirements. That costs money, and we would like creator fees to help pay for it if they are ever enough. There is no guaranteed date.</p>
+<h2 class="step-heading">How to take part</h2>
+<p class="prose-block">Switch your wallet to devnet, claim some test SOL, then launch or trade a coin. If something breaks or feels confusing, tell us on Telegram or X. That feedback decides what gets built next.</p>
+<p><a class="copy-btn" href="pad.html">open bull pad</a> <a class="green-link" href="https://x.com/BullPadProject" target="_blank" rel="noopener noreferrer">𝕏</a> · <a class="green-link" href="https://t.me/bullpadprojects" target="_blank" rel="noopener noreferrer">telegram</a></p>
+</article>
+</main>
+<button id="themeBtn" type="button"></button>
+<script>
+(() => {
+  const root = document.documentElement, btn = document.getElementById("themeBtn");
+  const label = () => { btn.textContent = root.dataset.theme === "dark" ? "\u2600\uFE0F Light" : "\u{1F319} Dark"; };
+  btn.onclick = () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch {}
+    label();
+  };
+  label();
+})();
+</script>
+</body></html>
